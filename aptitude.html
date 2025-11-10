@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MockMate Dashboard</title>
+    <style>
+        /* --- Global Styles & Variables --- */
+        :root {
+            --primary-blue: #3b82f6;
+            --primary-purple: #8b5cf6;
+            --primary-green: #22c55e;
+            --primary-red: #ef4444;
+            --primary-yellow: #f59e0b;
+            --correct-green: #16a34a;
+            --incorrect-red: #dc2626;
+            --bg-light-gray: #f8f9fa;
+            --text-dark: #212529;
+            --text-light: #6c757d;
+            --border-color: #dee2e6;
+            --card-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            --editor-bg: #282c34;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-light-gray);
+            margin: 0;
+            color: var(--text-dark);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* --- Header / Navbar --- */
+        .navbar { display: flex; justify-content: space-between; align-items: center; background-color: #fff; padding: 15px 30px; border-bottom: 1px solid var(--border-color); box-shadow: var(--card-shadow); }
+        .navbar-brand { font-size: 1.5rem; font-weight: bold; }
+        .navbar-brand span { font-size: 1rem; font-weight: normal; color: var(--text-light); margin-left: 10px; }
+        .btn-logout { background-color: var(--primary-red); color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; transition: background-color 0.2s; }
+
+        /* --- Stats Grid --- */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 30px; }
+        .stat-card { padding: 25px; border-radius: 12px; color: white; }
+        .stat-card .value { font-size: 2.5rem; font-weight: bold; margin: 0; }
+        .stat-card .label { font-size: 1rem; margin: 5px 0 0 0; opacity: 0.9; }
+        .stat-card.blue { background: linear-gradient(45deg, #3b82f6, #60a5fa); }
+        .stat-card.purple { background: linear-gradient(45deg, #8b5cf6, #a78bfa); }
+        .stat-card.green { background: linear-gradient(45deg, #22c55e, #4ade80); }
+        .stat-card.red { background: linear-gradient(45deg, #ef4444, #f87171); }
+
+        /* --- Content Cards --- */
+        .content-card { background-color: #fff; padding: 30px; border-radius: 12px; box-shadow: var(--card-shadow); margin-top: 30px; }
+        .content-card h2 { margin-top: 0; margin-bottom: 10px; font-size: 1.5rem; }
+        .content-card p { color: var(--text-light); margin-bottom: 20px; }
+        .tags { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .tag { padding: 5px 12px; border-radius: 16px; font-size: 0.8rem; font-weight: 500; }
+        
+        .difficulty-btn { border: 2px solid transparent; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
+        .difficulty-btn:hover { transform: translateY(-2px); }
+        .difficulty-btn.selected { border-color: var(--primary-blue); box-shadow: 0 0 10px rgba(59, 130, 246, 0.3); }
+        .difficulty-btn.beginner { background-color: #e0f2fe; color: #0284c7; }
+        .difficulty-btn.intermediate { background-color: #fffbeb; color: #d97706; }
+        .difficulty-btn.advanced { background-color: #fee2e2; color: #dc2626; }
+        
+        .card-footer { color: var(--text-light); margin-bottom: 20px; }
+        .btn { border: none; padding: 12px 24px; border-radius: 6px; font-weight: bold; cursor: pointer; transition: all 0.2s; font-size: 1rem; }
+        .btn-start { background-color: var(--primary-blue); color: white; }
+        .btn-start:disabled { background-color: #a5b4fc; cursor: not-allowed; }
+        .btn-run { background-color: var(--primary-green); color: white; }
+        .btn-back { background-color: var(--text-light); color: white; }
+        .btn-skip { background-color: var(--primary-yellow); color: white; }
+        
+        .action-buttons-container { display: flex; gap: 10px; margin-top: 10px; }
+        
+        /* Test Selection Styles */
+        .difficulty-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 10px;
+        }
+        
+        .difficulty-tab {
+            padding: 12px 24px;
+            border: none;
+            background: #f3f4f6;
+            color: #6b7280;
+            border-radius: 8px 8px 0 0;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .difficulty-tab.active {
+            background: #4f46e5;
+            color: white;
+        }
+        
+        .difficulty-tab:hover:not(.active) {
+            background: #e5e7eb;
+            color: #374151;
+        }
+        
+        .test-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .test-card {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .test-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .test-card.unlocked {
+            border-color: #10b981;
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+        }
+        
+        .test-card.locked {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .test-card.completed {
+            border-color: #3b82f6;
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+        }
+        
+        .test-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #4f46e5;
+        }
+        
+        .test-card.unlocked .test-number {
+            color: #10b981;
+        }
+        
+        .test-card.completed .test-number {
+            color: #3b82f6;
+        }
+        
+        .test-card.locked .test-number {
+            color: #9ca3af;
+        }
+        
+        .test-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #374151;
+        }
+        
+        .test-details {
+            color: #6b7280;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .test-requirements {
+            background: #f9fafb;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 15px;
+            font-size: 0.8rem;
+            color: #6b7280;
+        }
+        
+        .test-status {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .status-unlocked {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-locked {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-completed {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .test-score {
+            font-size: 0.9rem;
+            color: #6b7280;
+            margin-top: 10px;
+        }
+        
+        .test-score.best {
+            color: #10b981;
+            font-weight: 600;
+        }
+        
+        .test-score-container { 
+            margin-top: 8px; 
+        }
+        
+        .unlock-status { 
+            font-size: 0.9rem; 
+            margin-top: 4px; 
+            padding: 2px 6px; 
+            border-radius: 4px; 
+            font-weight: 500;
+        }
+        
+        .hidden { display: none; }
+
+        /* --- Universal Container Styles --- */
+        .view-container { background-color: #fff; padding: 30px; border-radius: 12px; box-shadow: var(--card-shadow); margin-top: 30px; }
+        .view-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; margin-bottom: 20px; }
+        
+        /* --- Quiz Specific --- */
+        .quiz-header { border-bottom: 1px solid var(--border-color); padding-bottom: 15px; margin-bottom: 20px; }
+        .quiz-info { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-weight: bold; color: var(--text-light); }
+        #timer { font-size: 1.2rem; color: var(--primary-blue); }
+        #question-text { font-size: 1.5rem; margin-top: 0; }
+        .answer-buttons { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 20px; }
+        .answer-btn { width: 100%; text-align: left; background-color: var(--bg-light-gray); color: var(--text-dark); border: 1px solid var(--border-color); padding: 15px; }
+        .answer-btn.correct { background-color: var(--correct-green); color: white; }
+        .answer-btn.incorrect { background-color: var(--incorrect-red); color: white; }
+        .answer-btn.selected { background-color: var(--primary-blue); color: white; border: 2px solid var(--primary-blue); }
+        
+        /* --- Instruction Page Styles --- */
+        .instruction-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .instruction-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .instruction-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #f8fafc;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-blue);
+        }
+        
+        .instruction-section h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: var(--primary-blue);
+            font-size: 1.2rem;
+        }
+        
+        .instruction-section ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        
+        .instruction-section li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+        
+        .instruction-footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .confirmation-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .confirmation-checkbox input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-blue);
+        }
+        
+        .confirmation-checkbox label {
+            font-weight: 500;
+            color: var(--text-dark);
+            cursor: pointer;
+        }
+        
+        #start-test-btn:disabled {
+            background-color: #d1d5db;
+            color: #9ca3af;
+            cursor: not-allowed;
+        }
+        
+        #start-test-btn:disabled:hover {
+            background-color: #d1d5db;
+            transform: none;
+        }
+        
+        .test-info-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .test-info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .test-info-label {
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        
+        .test-info-value {
+            color: var(--primary-blue);
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="navbar-brand">MockMate</div>
+        <div id="nav-right">
+            <a href="profile.html" class="btn btn-start" style="margin-right: 10px;">Profile</a>
+            <a href="index.html" class="btn btn-back">Home</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="dashboard-content">
+            <section class="stats-grid">
+                <div class="stat-card blue"><p class="value" id="tests-taken-value">0</p><p class="label">Tests Taken</p></div>
+                <div class="stat-card purple"><p class="value" id="avg-score-value">0%</p><p class="label">Avg Score</p></div>
+                <div class="stat-card green"><p class="value" id="time-spent-value">0h</p><p class="label">Time Spent</p></div>
+                <div class="stat-card red"><p class="value" id="streak-value">0d</p><p class="label">Streak</p></div>
+            </section>
+            <section class="content-card">
+                <h2>Select a Challenge</h2>
+                <p>Choose an aptitude test level or jump into a coding challenge.</p>
+                
+                <div id="test-selection-container">
+                    <div class="difficulty-tabs">
+                        <button class="difficulty-tab active" data-difficulty="beginner">Beginner</button>
+                        <button class="difficulty-tab" data-difficulty="intermediate">Intermediate</button>
+                        <button class="difficulty-tab" data-difficulty="advanced">Advanced</button>
+                    </div>
+                    
+                    <div id="test-cards-container">
+                        </div>
+                </div>
+                
+                <div class="action-buttons-container">
+                    <button class="btn btn-start" onclick="window.location.href='coding.html'">Start Coding Challenge</button>
+                </div>
+            </section>
+        </div>
+
+        <div id="instruction-container" class="view-container hidden">
+            <div class="instruction-header">
+                <h2 id="instruction-title">Test Instructions</h2>
+                <button id="back-from-instructions-btn" class="btn btn-back">Back to Tests</button>
+            </div>
+            
+            <div class="instruction-content">
+                <div class="instruction-section">
+                    <h3>📋 Test Overview</h3>
+                    <div id="test-overview">
+                        </div>
+                </div>
+                
+                <div class="instruction-section">
+                    <h3>⏱️ Time Management</h3>
+                    <ul>
+                        <li>You have <span id="test-duration">15</span> minutes to complete this test</li>
+                        <li>Timer will start as soon as you begin the test</li>
+                        <li>You can see the remaining time at the top of the screen</li>
+                        <li>Test will auto-submit when time runs out</li>
+                    </ul>
+                </div>
+                
+                <div class="instruction-section">
+                    <h3>📝 Question Format</h3>
+                    <ul>
+                        <li>Each question has 4 multiple choice options</li>
+                        <li>Only one answer is correct</li>
+                        <li>You can change your answer before moving to the next question</li>
+                        <li>Once you click "Next Question", you cannot go back</li>
+                    </ul>
+                </div>
+                
+                <div class="instruction-section">
+                    <h3>🎯 Scoring System</h3>
+                    <ul>
+                        <li>Each correct answer gives you 1 point</li>
+                        <li>No negative marking for wrong answers</li>
+                        <li>Your final score will be shown as X/Y (correct/total)</li>
+                        <li>Percentage score will be calculated and displayed</li>
+                    </ul>
+                </div>
+                
+                <div class="instruction-section">
+                    <h3>🔓 Unlock Requirements</h3>
+                    <div id="unlock-info">
+                        </div>
+                </div>
+                
+                <div class="instruction-section">
+                    <h3>⚠️ Important Notes</h3>
+                    <ul>
+                        <li>Do not refresh the page during the test</li>
+                        <li>Ensure stable internet connection</li>
+                        <li>Close other applications to avoid distractions</li>
+                        <li>Read each question carefully before answering</li>
+                        <li><strong>Do not switch tabs or open other windows</strong> - This is monitored and will result in test termination</li>
+                        <li>Stay focused on the test window at all times</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="instruction-footer">
+                <div class="confirmation-checkbox">
+                    <input type="checkbox" id="read-instructions-checkbox">
+                    <label for="read-instructions-checkbox">I have read and understood all the instructions</label>
+                </div>
+                <button id="start-test-btn" class="btn btn-start" disabled>Start Test</button>
+            </div>
+        </div>
+
+        <div id="quiz-container" class="view-container hidden">
+             </div>
+    </main>
+
+    <script>
+        // --- User Authentication Check ---
+        let user = null;
+        try {
+            const raw = localStorage.getItem('mockmate_user');
+            if (raw) user = JSON.parse(raw);
+        } catch (_) {}
+        
+        if (!user) {
+            window.location.href = 'signup.html';
+        }
+
+        // --- DOM Elements ---
+        const dashboardContent = document.getElementById('dashboard-content');
+        const quizContainer = document.getElementById('quiz-container');
+        const startTestBtn = document.getElementById('start-test-btn');
+        const difficultyButtons = document.querySelectorAll('.difficulty-btn');
+        const testsTakenValue = document.getElementById('tests-taken-value');
+        const avgScoreValue = document.getElementById('avg-score-value');
+        const timeSpentValue = document.getElementById('time-spent-value');
+        const streakValue = document.getElementById('streak-value');
+        
+        // =================================================================================
+        // ================================= DATA ==========================================
+        // =================================================================================
+
+        const allQuestions = {
+            beginner: [
+                // Math Questions
+                { question: '[Math] If a car travels 120 km in 2 hours, what is its average speed?', answers: [{ text: '50 km/h', correct: false }, { text: '60 km/h', correct: true }, { text: '70 km/h', correct: false }, { text: '120 km/h', correct: false }] },
+                { question: '[Math] What is 20% of 150?', answers: [{ text: '20', correct: false }, { text: '25', correct: false }, { text: '30', correct: true }, { text: '35', correct: false }] },
+                { question: '[Math] What is the area of a square with a side length of 5 units?', answers: [{ text: '20 sq units', correct: false }, { text: '25 sq units', correct: true }, { text: '30 sq units', correct: false }, { text: '50 sq units', correct: false }] },
+                { question: '[Math] Solve for x: x + 7 = 15', answers: [{ text: 'x = 7', correct: false }, { text: 'x = 8', correct: true }, { text: 'x = 9', correct: false }, { text: 'x = 22', correct: false }] },
+                { question: '[Math] How many seconds are in 3 minutes?', answers: [{ text: '120', correct: false }, { text: '150', correct: false }, { text: '180', correct: true }, { text: '210', correct: false }] },
+                { question: '[Math] What is 15 + 27?', answers: [{ text: '40', correct: false }, { text: '42', correct: true }, { text: '44', correct: false }, { text: '45', correct: false }] },
+                { question: '[Math] If 3x = 21, what is x?', answers: [{ text: '6', correct: false }, { text: '7', correct: true }, { text: '8', correct: false }, { text: '9', correct: false }] },
+                { question: '[Math] What is the perimeter of a rectangle with length 8 and width 5?', answers: [{ text: '13', correct: false }, { text: '26', correct: true }, { text: '40', correct: false }, { text: '45', correct: false }] },
+                { question: '[Math] What is 144 ÷ 12?', answers: [{ text: '10', correct: false }, { text: '11', correct: false }, { text: '12', correct: true }, { text: '13', correct: false }] },
+                { question: '[Math] What is 7²?', answers: [{ text: '14', correct: false }, { text: '49', correct: true }, { text: '56', correct: false }, { text: '63', correct: false }] },
+                
+                // DSA Questions
+                { question: '[DSA] Which data structure operates on a Last-In, First-Out (LIFO) basis?', answers: [{ text: 'Queue', correct: false }, { text: 'Array', correct: false }, { text: 'Stack', correct: true }, { text: 'Linked List', correct: false }] },
+                { question: '[DSA] What is a set of instructions to perform a task called?', answers: [{ text: 'A variable', correct: false }, { text: 'An algorithm', correct: true }, { text: 'A data type', correct: false }, { text: 'A loop', correct: false }] },
+                { question: '[DSA] Which of the following is NOT a programming language?', answers: [{ text: 'Python', correct: false }, { text: 'JavaScript', correct: false }, { text: 'HTML', correct: true }, { text: 'Java', correct: false }] },
+                { question: '[DSA] What does a variable do?', answers: [{ text: 'Executes code', correct: false }, { text: 'Stores a value', correct: true }, { text: 'Defines a function', correct: false }, { text: 'Styles a webpage', correct: false }] },
+                { question: '[DSA] What is the time complexity of accessing an element in an array?', answers: [{ text: 'O(1)', correct: true }, { text: 'O(n)', correct: false }, { text: 'O(log n)', correct: false }, { text: 'O(n²)', correct: false }] },
+                { question: '[DSA] Which data structure uses FIFO principle?', answers: [{ text: 'Stack', correct: false }, { text: 'Queue', correct: true }, { text: 'Tree', correct: false }, { text: 'Array', correct: false }] },
+                { question: '[DSA] What does CPU stand for?', answers: [{ text: 'Central Processing Unit', correct: true }, { text: 'Computer Processing Unit', correct: false }, { text: 'Central Program Unit', correct: false }, { text: 'Computer Program Unit', correct: false }] },
+                { question: '[DSA] What is the smallest unit of data in a computer?', answers: [{ text: 'Byte', correct: false }, { text: 'Bit', correct: true }, { text: 'Nibble', correct: false }, { text: 'Word', correct: false }] },
+                { question: '[DSA] Which is NOT a type of loop?', answers: [{ text: 'for', correct: false }, { text: 'while', correct: false }, { text: 'do-while', correct: false }, { text: 'repeat-until', correct: true }] },
+                { question: '[DSA] What does RAM stand for?', answers: [{ text: 'Random Access Memory', correct: true }, { text: 'Read Access Memory', correct: false }, { text: 'Rapid Access Memory', correct: false }, { text: 'Real Access Memory', correct: false }] },
+                
+                // Reasoning Questions
+                { question: '[Reasoning] Which number logically follows this series: 3, 6, 9, 12, __?', answers: [{ text: '14', correct: false }, { text: '15', correct: true }, { text: '16', correct: false }, { text: '18', correct: false }] },
+                { question: '[Reasoning] If FRIEND is coded as HUMJTK, how is CANDLE coded?', answers: [{ text: 'EDRIRL', correct: true }, { text: 'DEQJQM', correct: false }, { text: 'ESJFME', correct: false }, { text: 'FYOBOC', correct: false }] },
+                { question: '[Reasoning] Which word does not belong: Apple, Banana, Rose, Orange?', answers: [{ text: 'Apple', correct: false }, { text: 'Banana', correct: false }, { text: 'Rose', correct: true }, { text: 'Orange', correct: false }] },
+                { question: '[Reasoning] A man walks 5 km East, then 5 km South. Which direction is he from his starting point?', answers: [{ text: 'North-East', correct: false }, { text: 'South-West', correct: false }, { text: 'South-East', correct: true }, { text: 'North-West', correct: false }] },
+                { question: '[Reasoning] What comes next: 2, 4, 8, 16, __?', answers: [{ text: '24', correct: false }, { text: '32', correct: true }, { text: '28', correct: false }, { text: '20', correct: false }] },
+                { question: '[Reasoning] If all roses are flowers and some flowers are red, then:', answers: [{ text: 'All roses are red', correct: false }, { text: 'Some roses are red', correct: true }, { text: 'No roses are red', correct: false }, { text: 'Cannot be determined', correct: false }] },
+                { question: '[Reasoning] What is the next letter: A, C, E, G, __?', answers: [{ text: 'H', correct: false }, { text: 'I', correct: true }, { text: 'J', correct: false }, { text: 'K', correct: false }] },
+                { question: '[Reasoning] If Monday is 1st, what day is 15th?', answers: [{ text: 'Monday', correct: true }, { text: 'Tuesday', correct: false }, { text: 'Wednesday', correct: false }, { text: 'Thursday', correct: false }] },
+                { question: '[Reasoning] Which is the odd one out: 2, 4, 6, 9, 10?', answers: [{ text: '2', correct: false }, { text: '4', correct: false }, { text: '6', correct: false }, { text: '9', correct: true }] },
+                { question: '[Reasoning] If CAT = 3120, then DOG = ?', answers: [{ text: '4157', correct: true }, { text: '4156', correct: false }, { text: '3157', correct: false }, { text: '3156', correct: false }] },
+                
+                // Puzzle Questions
+                { question: '[Puzzle] What has an eye, but cannot see?', answers: [{ text: 'A storm', correct: false }, { text: 'A needle', correct: true }, { text: 'A potato', correct: false }, { text: 'A camera', correct: false }] },
+                { question: '[Puzzle] A farmer has 17 sheep. All but 9 die. How many are left?', answers: [{ text: '17', correct: false }, { text: '8', correct: false }, { text: '9', correct: true }, { text: '26', correct: false }] },
+                { question: '[Puzzle] What gets wetter as it dries?', answers: [{ text: 'A towel', correct: true }, { text: 'A sponge', correct: false }, { text: 'A cloth', correct: false }, { text: 'A paper', correct: false }] },
+                { question: '[Puzzle] I speak without a mouth and hear without ears. What am I?', answers: [{ text: 'An echo', correct: true }, { text: 'A phone', correct: false }, { text: 'A radio', correct: false }, { text: 'A microphone', correct: false }] },
+                { question: '[Puzzle] What has keys but no locks?', answers: [{ text: 'A piano', correct: true }, { text: 'A keyboard', correct: false }, { text: 'A door', correct: false }, { text: 'A safe', correct: false }] },
+                { question: '[Puzzle] What has a head and a tail but no body?', answers: [{ text: 'A coin', correct: true }, { text: 'A snake', correct: false }, { text: 'A fish', correct: false }, { text: 'A person', correct: false }] },
+                { question: '[Puzzle] What can you catch but not throw?', answers: [{ text: 'A cold', correct: true }, { text: 'A ball', correct: false }, { text: 'A fish', correct: false }, { text: 'A bird', correct: false }] },
+                { question: '[Puzzle] What has hands but cannot clap?', answers: [{ text: 'A clock', correct: true }, { text: 'A person', correct: false }, { text: 'A monkey', correct: false }, { text: 'A robot', correct: false }] },
+                { question: '[Puzzle] What has a neck but no head?', answers: [{ text: 'A bottle', correct: true }, { text: 'A person', correct: false }, { text: 'A giraffe', correct: false }, { text: 'A guitar', correct: false }] },
+                { question: '[Puzzle] What has cities but no houses?', answers: [{ text: 'A map', correct: true }, { text: 'A country', correct: false }, { text: 'A state', correct: false }, { text: 'A city', correct: false }] }
+            ],
+            intermediate: [
+                // Math Questions
+                { question: '[Math] A project has a 60% chance of success. What is the probability that it will fail?', answers: [{ text: '60%', correct: false }, { text: '40%', correct: true }, { text: '50%', correct: false }, { text: 'Cannot be determined', correct: false }] },
+                { question: '[Math] If a train 200m long passes a pole in 10 seconds, what is its speed in km/h?', answers: [{ text: '60 km/h', correct: false }, { text: '72 km/h', correct: true }, { text: '80 km/h', correct: false }, { text: '90 km/h', correct: false }] },
+                { question: '[Math] What is the simple interest on Rs. 5000 for 2 years at 5% per annum?', answers: [{ text: 'Rs. 400', correct: false }, { text: 'Rs. 500', correct: true }, { text: 'Rs. 600', correct: false }, { text: 'Rs. 5500', correct: false }] },
+                { question: '[Math] The ratio of two numbers is 3:4 and their sum is 49. Find the numbers.', answers: [{ text: '20, 29', correct: false }, { text: '21, 28', correct: true }, { text: '22, 27', correct: false }, { text: '24, 25', correct: false }] },
+                { question: '[Math] If log₂(x) = 4, what is the value of x?', answers: [{ text: '8', correct: false }, { text: '16', correct: true }, { text: '4', correct: false }, { text: '2', correct: false }] },
+                { question: '[Math] What is the value of sin(30°)?', answers: [{ text: '0.5', correct: true }, { text: '0.866', correct: false }, { text: '1', correct: false }, { text: '0.707', correct: false }] },
+                { question: '[Math] If x² - 5x + 6 = 0, what are the roots?', answers: [{ text: '2, 3', correct: true }, { text: '1, 6', correct: false }, { text: '-2, -3', correct: false }, { text: '2, -3', correct: false }] },
+                { question: '[Math] What is the derivative of x³?', answers: [{ text: '3x²', correct: true }, { text: 'x²', correct: false }, { text: '3x', correct: false }, { text: 'x³/3', correct: false }] },
+                { question: '[Math] What is the area of a circle with radius 7?', answers: [{ text: '49π', correct: true }, { text: '14π', correct: false }, { text: '28π', correct: false }, { text: '98π', correct: false }] },
+                { question: '[Math] What is the value of 2⁴?', answers: [{ text: '8', correct: false }, { text: '16', correct: true }, { text: '32', correct: false }, { text: '64', correct: false }] },
+                
+                // DSA Questions
+                { question: '[DSA] What is the worst-case time complexity of a linear search algorithm?', answers: [{ text: 'O(1)', correct: false }, { text: 'O(log n)', correct: false }, { text: 'O(n)', correct: true }, { text: 'O(n^2)', correct: false }] },
+                { question: '[DSA] Which data structure uses the FIFO (First-In, First-Out) principle?', answers: [{ text: 'Stack', correct: false }, { text: 'Queue', correct: true }, { text: 'Tree', correct: false }, { text: 'Array', correct: false }] },
+                { question: '[DSA] What is the main difference between an array and a linked list?', answers: [{ text: 'Arrays are faster', correct: false }, { text: 'Linked lists use less memory', correct: false }, { text: 'Array elements are contiguous in memory', correct: true }, { text: 'Arrays can only store integers', correct: false }] },
+                { question: '[DSA] In a binary search tree, which is true for any node N?', answers: [{ text: 'Left child > N', correct: false }, { text: 'Right child < N', correct: false }, { text: 'Left child < N < Right child', correct: true }, { text: 'All children > N', correct: false }] },
+                { question: '[DSA] What is the time complexity of binary search?', answers: [{ text: 'O(1)', correct: false }, { text: 'O(log n)', correct: true }, { text: 'O(n)', correct: false }, { text: 'O(n²)', correct: false }] },
+                { question: '[DSA] Which sorting algorithm has O(n log n) average time complexity?', answers: [{ text: 'Bubble Sort', correct: false }, { text: 'Quick Sort', correct: true }, { text: 'Selection Sort', correct: false }, { text: 'Insertion Sort', correct: false }] },
+                { question: '[DSA] What is a hash collision?', answers: [{ text: 'When two keys map to the same index', correct: true }, { text: 'When hash table is full', correct: false }, { text: 'When hash function fails', correct: false }, { text: 'When keys are identical', correct: false }] },
+                { question: '[DSA] What is the height of a binary tree with n nodes?', answers: [{ text: 'Always log n', correct: false }, { text: 'At most n-1', correct: true }, { text: 'Always n', correct: false }, { text: 'At least log n', correct: false }] },
+                { question: '[DSA] Which is NOT a tree traversal method?', answers: [{ text: 'Inorder', correct: false }, { text: 'Preorder', correct: false }, { text: 'Postorder', correct: false }, { text: 'Sideorder', correct: true }] },
+                { question: '[DSA] What is the space complexity of recursive Fibonacci?', answers: [{ text: 'O(1)', correct: false }, { text: 'O(n)', correct: true }, { text: 'O(log n)', correct: false }, { text: 'O(n²)', correct: false }] },
+                
+                // Reasoning Questions
+                { question: '[Reasoning] A is B\'s sister. C is B\'s mother. D is C\'s father. How is A related to D?', answers: [{ text: 'Grandmother', correct: false }, { text: 'Granddaughter', correct: true }, { text: 'Daughter', correct: false }, { text: 'Aunt', correct: false }] },
+                { question: '[Reasoning] Statement: All engineers are smart. Conclusion: Some smart people are engineers.', answers: [{ text: 'True', correct: true }, { text: 'False', correct: false }, { text: 'Cannot be determined', correct: false }, { text: 'Irrelevant', correct: false }] },
+                { question: '[Reasoning] Find the odd one out: Monitor, Keyboard, Mouse, CPU', answers: [{ text: 'Monitor', correct: false }, { text: 'Keyboard', correct: false }, { text: 'Mouse', correct: false }, { text: 'CPU', correct: true }] },
+                { question: '[Reasoning] Look at this series: 7, 10, 8, 11, 9, 12, ... What number should come next?', answers: [{ text: '7', correct: false }, { text: '10', correct: true }, { text: '12', correct: false }, { text: '13', correct: false }] },
+                { question: '[Reasoning] If all cats are animals and some animals are pets, then:', answers: [{ text: 'All cats are pets', correct: false }, { text: 'Some cats are pets', correct: true }, { text: 'No cats are pets', correct: false }, { text: 'Cannot be determined', correct: false }] },
+                { question: '[Reasoning] What comes next: 1, 4, 9, 16, 25, __?', answers: [{ text: '30', correct: false }, { text: '36', correct: true }, { text: '49', correct: false }, { text: '64', correct: false }] },
+                { question: '[Reasoning] If RED = 18, then BLUE = ?', answers: [{ text: '21', correct: false }, { text: '22', correct: true }, { text: '23', correct: false }, { text: '24', correct: false }] },
+                { question: '[Reasoning] Which is the next in series: 2, 6, 12, 20, 30, __?', answers: [{ text: '40', correct: false }, { text: '42', correct: true }, { text: '44', correct: false }, { text: '48', correct: false }] },
+                { question: '[Reasoning] If A = 1, B = 2, then Z = ?', answers: [{ text: '24', correct: false }, { text: '25', correct: false }, { text: '26', correct: true }, { text: '27', correct: false }] },
+                { question: '[Reasoning] What is the missing number: 3, 7, 15, 31, 63, __?', answers: [{ text: '127', correct: true }, { text: '125', correct: false }, { text: '129', correct: false }, { text: '131', correct: false }] },
+                
+                // Puzzle Questions
+                { question: '[Puzzle] You have a 3-liter jug and a 5-liter jug. How can you measure out exactly 4 liters of water?', answers: [{ text: 'Impossible with these jugs', correct: false }, { text: 'Fill 5L, pour to 3L, empty 3L, pour 2L to 3L, fill 5L, top up 3L', correct: true }, { text: 'Fill 3L, pour to 5L, fill 3L again', correct: false }, { text: 'Fill 5L, pour out 1L', correct: false }] },
+                { question: '[Puzzle] A man has to get a fox, a chicken, and a sack of corn across a river. He has a boat that can only carry him and one other item. If left alone, the fox will eat the chicken, and the chicken will eat the corn. How does he do it?', answers: [{ text: 'Take corn, return, take fox, return with chicken, take corn', correct: false }, { text: 'Take chicken, return, take fox, return with chicken, take corn, return', correct: true }, { text: 'Take fox, return, take chicken, return, take corn', correct: false }, { text: 'It is impossible', correct: false }] },
+                { question: '[Puzzle] You are in a room with 3 light switches. One controls a light bulb in another room. You can only check the light bulb once. How do you determine which switch controls the bulb?', answers: [{ text: 'Turn on first switch, wait, turn off, turn on second', correct: true }, { text: 'Turn on all switches', correct: false }, { text: 'Turn on one switch and check', correct: false }, { text: 'It is impossible', correct: false }] },
+                { question: '[Puzzle] A man lives on the 20th floor but takes the elevator to the 10th floor and walks the rest. Why?', answers: [{ text: 'He is short', correct: true }, { text: 'Elevator is broken', correct: false }, { text: 'He likes exercise', correct: false }, { text: 'He is afraid of heights', correct: false }] },
+                { question: '[Puzzle] What has 4 legs in the morning, 2 legs at noon, and 3 legs in the evening?', answers: [{ text: 'A human', correct: true }, { text: 'A chair', correct: false }, { text: 'A table', correct: false }, { text: 'A dog', correct: false }] }
+            ],
+            advanced: [
+                // Math Questions
+                { question: `[Math] How many 3-digit numbers can be formed from the digits 1, 2, 3, 4, 5 without repetition?`, answers: [{ text: '125', correct: false }, { text: '120', correct: false }, { text: '60', correct: true }, { text: '20', correct: false }] },
+                { question: '[Math] A bag contains 2 red, 3 green and 2 blue balls. What is the probability of drawing a blue ball?', answers: [{ text: '2/5', correct: false }, { text: '3/7', correct: false }, { text: '2/7', correct: true }, { text: '1/3', correct: false }] },
+                { question: '[Math] What is the value of log₁₀(1000)?', answers: [{ text: '2', correct: false }, { text: '3', correct: true }, { text: '10', correct: false }, { text: '100', correct: false }] },
+                { question: '[Math] In how many ways can 5 people be seated in a row?', answers: [{ text: '25', correct: false }, { text: '120', correct: true }, { text: '720', correct: false }, { text: '5', correct: false }] },
+                { question: '[Math] Two pipes A and B can fill a tank in 20 and 30 minutes. If both are opened, how long to fill the tank?', answers: [{ text: '50 mins', correct: false }, { text: '25 mins', correct: false }, { text: '15 mins', correct: false }, { text: '12 mins', correct: true }] },
+                { question: '[Math] What is the integral of x²?', answers: [{ text: 'x³/3', correct: true }, { text: 'x²/2', correct: false }, { text: '2x', correct: false }, { text: 'x³', correct: false }] },
+                { question: '[Math] What is the limit of (x²-4)/(x-2) as x approaches 2?', answers: [{ text: '0', correct: false }, { text: '4', correct: true }, { text: '∞', correct: false }, { text: 'undefined', correct: false }] },
+                { question: '[Math] What is the value of e^0?', answers: [{ text: '0', correct: false }, { text: '1', correct: true }, { text: 'e', correct: false }, { text: '∞', correct: false }] },
+                { question: '[Math] What is the sum of angles in a triangle?', answers: [{ text: '90°', correct: false }, { text: '180°', correct: true }, { text: '270°', correct: false }, { text: '360°', correct: false }] },
+                { question: '[Math] What is the derivative of ln(x)?', answers: [{ text: '1/x', correct: true }, { text: 'x', correct: false }, { text: '1', correct: false }, { text: 'e^x', correct: false }] },
+                
+                // DSA Questions
+                { question: '[DSA] What is the average and worst-case time complexity for search, insert, and delete operations in a hash table?', answers: [{ text: 'Avg: O(1), Worst: O(n)', correct: true }, { text: 'Avg: O(log n), Worst: O(n)', correct: false }, { text: 'Avg: O(n), Worst: O(n)', correct: false }, { text: 'Avg: O(1), Worst: O(log n)', correct: false }] },
+                { question: '[DSA] What is the time complexity of the Merge Sort algorithm?', answers: [{ text: 'O(n)', correct: false }, { text: 'O(n log n)', correct: true }, { text: 'O(n^2)', correct: false }, { text: 'O(log n)', correct: false }] },
+                { question: '[DSA] A function that calls itself is known as a...', answers: [{ text: 'Recursive function', correct: true }, { text: 'Looping function', correct: false }, { text: 'Nested function', correct: false }, { text: 'Callback function', correct: false }] },
+                { question: '[DSA] Which data structure is best for representing networks and hierarchies?', answers: [{ text: 'Array', correct: false }, { text: 'Stack', correct: false }, { text: 'Graph', correct: true }, { text: 'Queue', correct: false }] },
+                { question: '[DSA] What is the time complexity of Dijkstra\'s algorithm?', answers: [{ text: 'O(V²)', correct: true }, { text: 'O(V log V)', correct: false }, { text: 'O(E log V)', correct: false }, { text: 'O(V + E)', correct: false }] },
+                { question: '[DSA] What is a red-black tree?', answers: [{ text: 'A self-balancing binary search tree', correct: true }, { text: 'A tree with red and black nodes', correct: false }, { text: 'A tree that only stores colors', correct: false }, { text: 'A tree with maximum height 2', correct: false }] },
+                { question: '[DSA] What is the space complexity of quicksort?', answers: [{ text: 'O(1)', correct: false }, { text: 'O(log n)', correct: true }, { text: 'O(n)', correct: false }, { text: 'O(n log n)', correct: false }] },
+                { question: '[DSA] What is a B-tree?', answers: [{ text: 'A self-balancing tree with multiple children per node', correct: true }, { text: 'A binary tree', correct: false }, { text: 'A tree with only 2 levels', correct: false }, { text: 'A tree that stores only booleans', correct: false }] },
+                { question: '[DSA] What is the time complexity of finding the minimum in a heap?', answers: [{ text: 'O(1)', correct: true }, { text: 'O(log n)', correct: false }, { text: 'O(n)', correct: false }, { text: 'O(n log n)', correct: false }] },
+                { question: '[DSA] What is dynamic programming?', answers: [{ text: 'Breaking down problems into smaller subproblems', correct: true }, { text: 'Programming that changes over time', correct: false }, { text: 'Programming with moving parts', correct: false }, { text: 'Programming that runs fast', correct: false }] },
+                
+                // Reasoning Questions
+                { question: '[Reasoning] All Glips are Zops. All Zops are Blicks. Therefore, all Glips are Blicks.', answers: [{ text: 'True', correct: true }, { text: 'False', correct: false }, { text: 'Uncertain', correct: false }, { text: 'Invalid Premise', correct: false }] },
+                { question: '[Reasoning] A, B, C, D, E are sitting in a circle. C is to the immediate left of D and B is to the immediate right of E. Who is sitting between B and C?', answers: [{ text: 'A', correct: true }, { text: 'D', correct: false }, { text: 'E', correct: false }, { text: 'Cannot be determined', correct: false }] },
+                { question: '[Reasoning] Data Sufficiency: Is x > 0? (1) x + 5 = 7 (2) x² = 4', answers: [{ text: 'Statement (1) ALONE is sufficient', correct: true }, { text: 'Statement (2) ALONE is sufficient', correct: false }, { text: 'BOTH statements are sufficient', correct: false }, { text: 'Statements are NOT sufficient', correct: false }] },
+                { question: '[Reasoning] Pointing to a photograph, a man said, "I have no brother, but that man\'s father is my father\'s son." Whose photograph was it?', answers: [{ text: 'His own', correct: false }, { text: 'His son\'s', correct: true }, { text: 'His father\'s', correct: false }, { text: 'His nephew\'s', correct: false }] },
+                { question: '[Reasoning] If all A are B and some B are C, then:', answers: [{ text: 'All A are C', correct: false }, { text: 'Some A are C', correct: true }, { text: 'No A are C', correct: false }, { text: 'Cannot be determined', correct: false }] },
+                { question: '[Reasoning] What is the next number: 1, 1, 2, 3, 5, 8, 13, __?', answers: [{ text: '19', correct: false }, { text: '21', correct: true }, { text: '23', correct: false }, { text: '25', correct: false }] },
+                { question: '[Reasoning] If P implies Q and Q implies R, then P implies R. This is:', answers: [{ text: 'Modus Ponens', correct: false }, { text: 'Hypothetical Syllogism', correct: true }, { text: 'Modus Tollens', correct: false }, { text: 'Disjunctive Syllogism', correct: false }] },
+                { question: '[Reasoning] What is the missing number: 2, 3, 5, 7, 11, 13, 17, __?', answers: [{ text: '19', correct: true }, { text: '21', correct: false }, { text: '23', correct: false }, { text: '25', correct: false }] },
+                { question: '[Reasoning] If A is taller than B and B is taller than C, then A is taller than C. This is:', answers: [{ text: 'Transitive property', correct: true }, { text: 'Reflexive property', correct: false }, { text: 'Symmetric property', correct: false }, { text: 'Commutative property', correct: false }] },
+                { question: '[Reasoning] What comes next: 1, 8, 27, 64, 125, __?', answers: [{ text: '216', correct: true }, { text: '343', correct: false }, { text: '512', correct: false }, { text: '729', correct: false }] },
+                
+                // Puzzle Questions
+                { question: `[Puzzle] You are in a room with two doors. One leads to freedom, the other to doom. There are two guards, one who always lies and one who always tells the truth. You can ask one question to one guard. What do you ask?`, answers: [{ text: 'Which door is freedom?', correct: false }, { text: 'Which door would the other guard say leads to freedom?', correct: true }, { text: 'Are you the truth-teller?', correct: false }, { text: 'Does 1+1=2?', correct: false }] },
+                { question: '[Puzzle] The "Monty Hall Problem": You pick a door out of three. Behind one is a car, two have goats. The host opens another door, revealing a goat, and asks if you want to switch. What should you do?', answers: [{ text: 'Stay, 50/50 chance', correct: false }, { text: 'Switch, 2/3 chance of winning', correct: true }, { text: 'It makes no difference', correct: false }, { text: 'Stay, 1/3 chance of winning', correct: false }] },
+                { question: '[Puzzle] You have 12 balls, one is heavier. You have a balance scale. What is the minimum number of weighings to find the heavy ball?', answers: [{ text: '2', correct: false }, { text: '3', correct: true }, { text: '4', correct: false }, { text: '5', correct: false }] },
+                { question: '[Puzzle] A man is found dead in a locked room with only a puddle of water. How did he die?', answers: [{ text: 'He drowned in the puddle', correct: false }, { text: 'He was poisoned', correct: false }, { text: 'He was electrocuted', correct: true }, { text: 'He was suffocated', correct: false }] },
+                { question: '[Puzzle] You have two ropes that each take exactly 60 minutes to burn. They don\'t burn at a constant rate. How do you measure exactly 45 minutes?', answers: [{ text: 'Light both ends of one rope', correct: true }, { text: 'Light one rope and wait', correct: false }, { text: 'Cut one rope in half', correct: false }, { text: 'It is impossible', correct: false }] }
+            ]
+        };
+        
+        // --- State Variables ---
+        let selectedDifficulty = null;
+        let selectedTestNumber = null;
+        let currentAptitudeQuestions = [];
+        let currentAptitudeQuestionIndex = 0;
+        let score = 0;
+        let quizStartTime;
+        let userProgress = {};
+        let userAnalytics = {};
+        let timerInterval;
+        // === Attempt Tracking & Unlock Logic (Added) ===
+    const REQUIRED_QUALIFYING = 1; // single qualifying attempt needed to unlock next test
+        const QUALIFY_THRESHOLD = 75; // percent
+        function attemptsKey(diff, testNum){ return `mm_attempts_${diff}_test_${testNum}`; }
+        function loadAttempts(diff, testNum){
+            try { return JSON.parse(localStorage.getItem(attemptsKey(diff,testNum))) || []; } catch { return []; }
+        }
+        function saveAttempts(diff, testNum, arr){ localStorage.setItem(attemptsKey(diff,testNum), JSON.stringify(arr)); }
+        function recordAttempt(diff, testNum, percent){
+            const arr = loadAttempts(diff, testNum);
+            arr.push({ score: percent, ts: Date.now() });
+            saveAttempts(diff, testNum, arr);
+            console.log('[Aptitude] Recorded', {diff, testNum, percent, total: arr.length});
+        }
+        function countQualifying(diff, testNum){ return loadAttempts(diff, testNum).filter(a => a.score >= QUALIFY_THRESHOLD).length; }
+        function lastPercent(diff, testNum){ const a = loadAttempts(diff, testNum); return a.length? a[a.length-1].score : null; }
+        // Expose helpers for manual debugging
+        window.resetAptitudeAttempts = function(){ if(confirm('Clear local attempts?')){ ['beginner','intermediate','advanced'].forEach(d=>[1,2,3].forEach(t=>localStorage.removeItem(attemptsKey(d,t)))); console.log('Cleared aptitude attempt data'); if(selectedDifficulty) loadTestCards(selectedDifficulty);} };
+        
+        // --- Tab Switch Detection Variables ---
+        let tabSwitchCount = 0;
+        let isTestActive = false;
+        let warningShown = false;
+
+        // =================================================================================
+        // ========================== DASHBOARD EVENT LISTENERS ============================
+        // =================================================================================
+        
+        // Setup instruction page event listeners
+        function setupInstructionEventListeners() {
+            // Back from instructions button
+            document.getElementById('back-from-instructions-btn').addEventListener('click', () => {
+                document.getElementById('instruction-container').classList.add('hidden');
+                document.getElementById('test-selection-container').style.display = 'block';
+            });
+            
+            // Checkbox change listener
+            document.getElementById('read-instructions-checkbox').addEventListener('change', (e) => {
+                const startBtn = document.getElementById('start-test-btn');
+                startBtn.disabled = !e.target.checked;
+            });
+            
+            // Start test button
+            document.getElementById('start-test-btn').addEventListener('click', () => {
+                if (selectedDifficulty && selectedTestNumber) {
+                    startQuiz(selectedDifficulty, selectedTestNumber);
+                }
+            });
+        }
+
+
+        // Load user progress and analytics on page load
+        document.addEventListener('DOMContentLoaded', async function() {
+            await loadUserProgress();
+            await loadUserAnalytics();
+            loadDashboardStats();
+            initializeTestSelection();
+            setupInstructionEventListeners();
+        });
+
+        // Initialize test selection interface
+        function initializeTestSelection() {
+            const difficultyTabs = document.querySelectorAll('.difficulty-tab');
+            const testCardsContainer = document.getElementById('test-cards-container');
+            
+            difficultyTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // Update active tab
+                    difficultyTabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    // Load test cards for selected difficulty
+                    selectedDifficulty = tab.dataset.difficulty;
+                    loadTestCards(selectedDifficulty);
+                });
+            });
+            
+            // Set initial selected difficulty and load beginner tests by default
+            selectedDifficulty = 'beginner';
+            loadTestCards('beginner');
+        }
+
+        // Load test cards for a specific difficulty
+        function loadTestCards(difficulty) {
+            const testCardsContainer = document.getElementById('test-cards-container');
+            // Ensure we use the latest progress data
+            const progress = userProgress[difficulty] || {}; 
+            const analytics = userAnalytics[difficulty] || { tests: [] };
+            
+            
+            const testConfigs = [
+                { number: 1, questions: 8, time: 15, title: 'Foundation Test' },
+                { number: 2, questions: 12, time: 15, title: 'Building Test' },
+                { number: 3, questions: 15, time: 15, title: 'Mastery Test' }
+            ];
+            
+            const testCardsHTML = testConfigs.map(config => {
+                const testKey = `test_${config.number}`;
+                // Determine unlock status (backend OR first test OR local qualifying attempts for previous test)
+                let isUnlocked = progress[testKey]?.unlocked || config.number === 1;
+                if(!isUnlocked && config.number > 1){
+                    const prevQualifying = countQualifying(difficulty, config.number - 1);
+                    if(prevQualifying >= REQUIRED_QUALIFYING) isUnlocked = true;
+                }
+                const isCompleted = progress[testKey]?.completed || false;
+                const bestScore = progress[testKey]?.best_score || 0;
+                const testAnalytics = analytics.tests.find(t => t.test_number === config.number);
+                const lp = lastPercent(difficulty, config.number);
+                const attemptCount = loadAttempts(difficulty, config.number).length;
+                const prevQualifying = config.number > 1 ? countQualifying(difficulty, config.number - 1) : 0;
+                
+                
+                let cardClass = 'test-card';
+                let statusClass = 'status-locked';
+                let statusText = 'Locked';
+                
+                if (isCompleted) {
+                    cardClass += ' completed';
+                    statusClass = 'status-completed';
+                    statusText = 'Completed';
+                } else if (isUnlocked) {
+                    cardClass += ' unlocked';
+                    statusClass = 'status-unlocked';
+                    statusText = 'Available';
+                } else {
+                    cardClass += ' locked';
+                }
+                
+                const requirements = config.number === 1 ? 
+                    'No requirements' : 
+                    `Requirement: Score ≥${QUALIFY_THRESHOLD}% once in Test ${config.number - 1} (${prevQualifying >= 1 ? 'Done' : 'Not yet'})`;
+                
+                return `
+                    <div class="${cardClass}" data-difficulty="${difficulty}" data-test-number="${config.number}" ${!isUnlocked ? 'onclick="showLockedMessage()"' : `onclick="startTest('${difficulty}', ${config.number})"`}>
+                        <div class="test-status ${statusClass}">${statusText}</div>
+                        <div class="test-number">${config.number}</div>
+                        <div class="test-title">${config.title}</div>
+                        <div class="test-details">
+                            ${config.questions} questions • ${config.time} minutes
+                        </div>
+                        <div class="test-requirements">
+                            ${requirements}
+                        </div>
+                        <div class="test-score-container">
+                            <div class="test-score">Last Score: ${lp !== null ? lp + '%' : '—'}</div>
+                            <div class="test-score">Attempts: ${attemptCount}</div>
+                            ${config.number > 1 ? (prevQualifying >= 1 ? '<div class="unlock-status">✅ Requirement met (≥75% once)</div>' : '<div class="unlock-status">❌ Need one score ≥75% in previous test</div>') : ''}
+                        </div>
+                        ${bestScore > 0 ? `<div class=\"test-score\">(DB Best: ${bestScore}/${config.questions} = ${Math.round((bestScore/config.questions)*100)}%)</div>` : ''}
+                        ${testAnalytics ? `<div class="test-score">Avg: ${testAnalytics.avg_score}/${config.questions}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+            
+            testCardsContainer.innerHTML = `<div class="test-cards-grid">${testCardsHTML}</div>`;
+        }
+
+        // Show locked test message
+        function showLockedMessage() {
+            alert('Locked: You need at least one score ≥75% in the previous test.');
+        }
+
+        // Start a specific test - show instructions first
+        function startTest(difficulty, testNumber) {
+            selectedDifficulty = difficulty;
+            selectedTestNumber = testNumber;
+            showInstructions(difficulty, testNumber);
+        }
+        
+        // Show instruction page
+        function showInstructions(difficulty, testNumber) {
+            // Hide test selection and show instructions
+            document.getElementById('test-selection-container').style.display = 'none';
+            document.getElementById('instruction-container').classList.remove('hidden');
+            
+            // Get test configuration
+            const testConfigs = {
+                1: { questions: 8, time: 15, title: 'Foundation Test' },
+                2: { questions: 12, time: 15, title: 'Building Test' },
+                3: { questions: 15, time: 15, title: 'Mastery Test' }
+            };
+            
+            const config = testConfigs[testNumber];
+            
+            // Update instruction title
+            document.getElementById('instruction-title').textContent = 
+                `${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)} - Test ${testNumber} Instructions`;
+            
+            // Update test overview
+            document.getElementById('test-overview').innerHTML = `
+                <div class="test-info-card">
+                    <div class="test-info-row">
+                        <span class="test-info-label">Test Name:</span>
+                        <span class="test-info-value">${config.title}</span>
+                    </div>
+                    <div class="test-info-row">
+                        <span class="test-info-label">Difficulty Level:</span>
+                        <span class="test-info-value">${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}</span>
+                    </div>
+                    <div class="test-info-row">
+                        <span class="test-info-label">Number of Questions:</span>
+                        <span class="test-info-value">${config.questions}</span>
+                    </div>
+                    <div class="test-info-row">
+                        <span class="test-info-label">Time Limit:</span>
+                        <span class="test-info-value">${config.time} minutes</span>
+                    </div>
+                </div>
+            `;
+            
+            // Update test duration
+            document.getElementById('test-duration').textContent = config.time;
+            
+            // Update unlock requirements
+            const unlockRequirements = testNumber === 1 ? 
+                'No requirements - This is the first test in this difficulty level' :
+                `Requirement: Score ≥${QUALIFY_THRESHOLD}% once in Test ${testNumber - 1}. (${countQualifying(difficulty, testNumber - 1) >= 1 ? 'Met' : 'Not met'})`;
+            
+            document.getElementById('unlock-info').innerHTML = `
+                <p><strong>Unlock Requirements:</strong> ${unlockRequirements}</p>
+            `;
+            
+            // Reset checkbox and button
+            document.getElementById('read-instructions-checkbox').checked = false;
+            document.getElementById('start-test-btn').disabled = true;
+        }
+
+        // =================================================================================
+        // ========================== DATA LOADING FUNCTIONS ===============================
+        // =================================================================================
+
+        async function loadUserProgress() {
+            try {
+                const rawUser = localStorage.getItem('mockmate_user');
+                if (!rawUser) return;
+                
+                const user = JSON.parse(rawUser);
+                const response = await fetch(`http://localhost:3000/api/test-progress/${user.id}`);
+                const progress = await response.json();
+                
+                // Organize progress by difficulty
+                userProgress = {};
+                progress.forEach(item => {
+                    if (!userProgress[item.difficulty]) {
+                        userProgress[item.difficulty] = {};
+                    }
+                    userProgress[item.difficulty][`test_${item.test_number}`] = {
+                        unlocked: item.unlocked,
+                        completed: item.completed,
+                        best_score: item.best_score
+                    };
+                });
+                
+            } catch (error) {
+                console.error('Error loading user progress:', error);
+            }
+        }
+
+        async function loadUserAnalytics() {
+            try {
+                const rawUser = localStorage.getItem('mockmate_user');
+                if (!rawUser) return;
+                
+                const user = JSON.parse(rawUser);
+                const response = await fetch(`http://localhost:3000/api/analytics/${user.id}`);
+                const analytics = await response.json();
+                
+                userAnalytics = analytics;
+            } catch (error) {
+                console.error('Error loading user analytics:', error);
+            }
+        }
+
+        // =================================================================================
+        // ========================== TAB SWITCH DETECTION =================================
+        // =================================================================================
+        
+        // Handle window focus/blur events for tab switching detection
+        function handleWindowFocus() {
+            if (isTestActive && tabSwitchCount > 0) {
+                // User returned to the test after switching tabs
+                showTabSwitchWarning();
+            }
+        }
+        
+        function handleWindowBlur() {
+            if (isTestActive) {
+                tabSwitchCount++;
+                if (tabSwitchCount === 1) {
+                    // First tab switch - show warning
+                    showTabSwitchWarning();
+                } else if (tabSwitchCount >= 2) {
+                    // Second or more tab switch - terminate test
+                    terminateTestForTabSwitching();
+                }
+            }
+        }
+        
+        function showTabSwitchWarning() {
+            if (warningShown) return;
+            warningShown = true;
+            
+            // Create warning overlay
+            const warningOverlay = document.createElement('div');
+            warningOverlay.id = 'tab-switch-warning';
+            warningOverlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.8);
+                z-index: 10000;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                font-family: Arial, sans-serif;
+            `;
+            
+            warningOverlay.innerHTML = `
+                <div style="
+                    background: white;
+                    padding: 40px;
+                    border-radius: 12px;
+                    text-align: center;
+                    max-width: 500px;
+                    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+                ">
+                    <div style="font-size: 48px; margin-bottom: 20px;">⚠️</div>
+                    <h2 style="color: #dc2626; margin-bottom: 20px;">Tab Switching Detected</h2>
+                    <p style="color: #374151; margin-bottom: 20px; line-height: 1.6;">
+                        You have switched tabs during the test. This is considered cheating behavior.
+                    </p>
+                    <p style="color: #6b7280; margin-bottom: 30px; font-size: 14px;">
+                        ${tabSwitchCount === 1 ? 
+                            'This is your first warning. If you switch tabs again, the test will be automatically terminated.' : 
+                            'This is your second tab switch. The test will now be terminated.'}
+                    </p>
+                    <button id="acknowledge-warning" style="
+                        background: #3b82f6;
+                        color: white;
+                        border: none;
+                        padding: 12px 24px;
+                        border-radius: 6px;
+                        font-weight: bold;
+                        cursor: pointer;
+                        font-size: 16px;
+                    ">I Understand</button>
+                </div>
+            `;
+            
+            document.body.appendChild(warningOverlay);
+            
+            // Add event listener to acknowledge button
+            document.getElementById('acknowledge-warning').addEventListener('click', () => {
+                document.body.removeChild(warningOverlay);
+                warningShown = false;
+            });
+        }
+        
+        function terminateTestForTabSwitching() {
+            // Clear timer
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+            
+            // Remove event listeners
+            window.removeEventListener('beforeunload', handleTestBeforeUnload);
+            window.removeEventListener('popstate', handleTestPopState);
+            window.removeEventListener('focus', handleWindowFocus);
+            window.removeEventListener('blur', handleWindowBlur);
+            
+            // Show termination message
+            const terminationOverlay = document.createElement('div');
+            terminationOverlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.9);
+                z-index: 10001;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                font-family: Arial, sans-serif;
+            `;
+            
+            terminationOverlay.innerHTML = `
+                <div style="
+                    background: white;
+                    padding: 40px;
+                    border-radius: 12px;
+                    text-align: center;
+                    max-width: 500px;
+                    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+                ">
+                    <div style="font-size: 48px; margin-bottom: 20px;">🚫</div>
+                    <h2 style="color: #dc2626; margin-bottom: 20px;">Test Terminated</h2>
+                    <p style="color: #374151; margin-bottom: 20px; line-height: 1.6;">
+                        Your test has been automatically terminated due to multiple tab switches.
+                        This behavior is considered cheating and violates test integrity.
+                    </p>
+                    <p style="color: #6b7280; margin-bottom: 30px; font-size: 14px;">
+                        Your progress has been lost. Please retake the test without switching tabs.
+                    </p>
+                    <button onclick="window.location.href='aptitude.html'" style="
+                        background: #3b82f6;
+                        color: white;
+                        border: none;
+                        padding: 12px 24px;
+                        border-radius: 6px;
+                        font-weight: bold;
+                        cursor: pointer;
+                        font-size: 16px;
+                    ">Return to Dashboard</button>
+                </div>
+            `;
+            
+            document.body.appendChild(terminationOverlay);
+            
+            // Reset test state
+            isTestActive = false;
+            tabSwitchCount = 0;
+            warningShown = false;
+        }
+
+        // =================================================================================
+        // ========================== APTITUDE TEST LOGIC ==================================
+        // =================================================================================
+        
+        // Handle browser back button during test
+        function handleTestPopState(event) {
+            // If user tries to go back during test, show confirmation
+            if (document.getElementById('quiz-container') && !document.getElementById('quiz-container').classList.contains('hidden')) {
+                const confirmExit = confirm('Are you sure you want to exit the test? Your progress will be lost.');
+                if (confirmExit) {
+                    // Exit test properly
+                    exitTest();
+                } else {
+                    // Stay in test - push state back
+                    const testState = {
+                        page: 'aptitude-test',
+                        difficulty: selectedDifficulty,
+                        testNumber: selectedTestNumber,
+                        timestamp: Date.now()
+                    };
+                    history.pushState(testState, '', window.location.href);
+                }
+            }
+        }
+        
+        // Handle page refresh/close during test
+        function handleTestBeforeUnload(event) {
+            if (document.getElementById('quiz-container') && !document.getElementById('quiz-container').classList.contains('hidden')) {
+                const message = 'Are you sure you want to leave? Your test progress will be lost.';
+                event.returnValue = message;
+                return message;
+            }
+        }
+        
+        // Properly exit test and clean up
+        async function exitTest() {
+            // Clear timer
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+            
+            // Remove event listeners
+            window.removeEventListener('beforeunload', handleTestBeforeUnload);
+            window.removeEventListener('popstate', handleTestPopState);
+            window.removeEventListener('focus', handleWindowFocus);
+            window.removeEventListener('blur', handleWindowBlur);
+            
+            // Deactivate tab switching detection
+            isTestActive = false;
+            tabSwitchCount = 0;
+            warningShown = false;
+            
+            // Hide quiz and show dashboard
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('test-selection-container').style.display = 'block';
+            document.getElementById('dashboard-content').classList.remove('hidden');
+            
+            // Reload progress and refresh test cards
+            await loadUserProgress();
+            await loadUserAnalytics();
+            loadDashboardStats();
+            // Refresh test cards to show updated progress
+            if (selectedDifficulty) {
+                loadTestCards(selectedDifficulty);
+            }
+        }
+
+        function startQuiz(difficulty, testNumber) {
+            // Hide instruction container and show quiz
+            document.getElementById('instruction-container').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            
+            // Activate tab switching detection
+            isTestActive = true;
+            tabSwitchCount = 0;
+            warningShown = false;
+            
+            // Add test state to browser history and prevent back navigation
+            const testState = {
+                page: 'aptitude-test',
+                difficulty: difficulty,
+                testNumber: testNumber,
+                timestamp: Date.now()
+            };
+            
+            // Push current state to history
+            history.pushState(testState, '', window.location.href);
+            
+            // Add beforeunload warning for test in progress
+            window.addEventListener('beforeunload', handleTestBeforeUnload);
+            
+            // Add popstate listener to handle back button
+            window.addEventListener('popstate', handleTestPopState);
+            
+            // Add tab switching detection
+            window.addEventListener('focus', handleWindowFocus);
+            window.addEventListener('blur', handleWindowBlur);
+            
+            quizStartTime = new Date();
+            
+            // Get question count based on test number
+            const questionCounts = { 1: 8, 2: 12, 3: 15 };
+            const questionCount = questionCounts[testNumber];
+            
+            quizContainer.innerHTML = `
+                <div class="quiz-header view-header">
+                    <h2>${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)} - Test ${testNumber}</h2>
+                    <button id="back-to-dashboard-from-quiz-btn" class="btn btn-back">Back to Dashboard</button>
+                </div>
+                <div class="quiz-info">
+                    <div id="progress-text">Question 1 / ${questionCount}</div>
+                    <div id="timer">00:00</div>
+                </div>
+                <h2 id="question-text"></h2>
+                <div id="answer-buttons" class="answer-buttons"></div>
+                <br>
+                <button id="next-btn" class="btn btn-next hidden">Next Question</button>
+            `;
+            
+            const nextBtn = quizContainer.querySelector('#next-btn');
+            const backBtn = quizContainer.querySelector('#back-to-dashboard-from-quiz-btn');
+            
+            nextBtn.addEventListener('click', () => { 
+                currentAptitudeQuestionIndex++; 
+                setNextQuestion(); 
+            });
+            
+            backBtn.addEventListener('click', () => {
+                const confirmExit = confirm('Are you sure you want to exit the test? Your progress will be lost.');
+                if (confirmExit) {
+                    exitTest();
+                }
+            });
+            
+            timerInterval = setInterval(updateAptitudeTimer, 1000);
+            
+            // Randomly select questions based on test number
+            const allQuestionsForDifficulty = allQuestions[difficulty];
+            const shuffled = [...allQuestionsForDifficulty].sort(() => Math.random() - 0.5);
+            currentAptitudeQuestions = shuffled.slice(0, questionCount);
+            
+            dashboardContent.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            currentAptitudeQuestionIndex = 0;
+            score = 0;
+            setNextQuestion();
+        }
+
+        function setNextQuestion() {
+            resetAptitudeState();
+            if (currentAptitudeQuestionIndex < currentAptitudeQuestions.length) {
+                showQuestion(currentAptitudeQuestions[currentAptitudeQuestionIndex]);
+                quizContainer.querySelector('#progress-text').innerText = `Question ${currentAptitudeQuestionIndex + 1} / ${currentAptitudeQuestions.length}`;
+            } else {
+                showAptitudeScore();
+            }
+        }
+
+        function showQuestion(question) {
+            quizContainer.querySelector('#question-text').innerText = question.question;
+            const answerButtons = quizContainer.querySelector('#answer-buttons');
+            question.answers.forEach(answer => {
+                const button = document.createElement('button');
+                button.innerText = answer.text;
+                button.classList.add('btn', 'answer-btn');
+                if (answer.correct) button.dataset.correct = answer.correct;
+                button.addEventListener('click', selectAnswer);
+                answerButtons.appendChild(button);
+            });
+        }
+
+        function resetAptitudeState() {
+            const nextBtn = quizContainer.querySelector('#next-btn');
+            const answerButtons = quizContainer.querySelector('#answer-buttons');
+            nextBtn.classList.add('hidden');
+            while (answerButtons.firstChild) {
+                answerButtons.removeChild(answerButtons.firstChild);
+            }
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.target;
+            const answerButtons = quizContainer.querySelector('#answer-buttons');
+            
+            // Remove previous selection
+            Array.from(answerButtons.children).forEach(button => {
+                button.classList.remove('selected');
+            });
+            
+            // Mark current selection
+            selectedBtn.classList.add('selected');
+            selectedBtn.dataset.selected = 'true';
+            
+            // Store the answer (capture both selected text and correctness)
+            const questionIndex = currentAptitudeQuestionIndex;
+            if (!window.userAnswers) window.userAnswers = {};
+            window.userAnswers[questionIndex] = {
+                selectedText: selectedBtn.textContent.trim(),
+                isCorrect: selectedBtn.dataset.correct === 'true'
+            };
+
+            const nextBtn = quizContainer.querySelector('#next-btn');
+            if (currentAptitudeQuestions.length > currentAptitudeQuestionIndex + 1) {
+                nextBtn.classList.remove('hidden');
+            } else {
+                nextBtn.innerText = 'Submit Test';
+                nextBtn.classList.remove('hidden');
+            }
+        }
+
+        function setStatusClass(element, correct) {
+            if (correct) {
+                element.classList.add('correct');
+            } else {
+                element.classList.add('incorrect');
+            }
+        }
+        
+        async function showAptitudeScore() {
+            clearInterval(timerInterval);
+            
+            // Clean up browser navigation event listeners
+            window.removeEventListener('beforeunload', handleTestBeforeUnload);
+            window.removeEventListener('popstate', handleTestPopState);
+            window.removeEventListener('focus', handleWindowFocus);
+            window.removeEventListener('blur', handleWindowBlur);
+            
+            // Deactivate tab switching detection
+            isTestActive = false;
+            tabSwitchCount = 0;
+            warningShown = false;
+            
+            // Calculate score from stored answers
+            let finalScore = 0;
+            const totalQuestions = currentAptitudeQuestions.length;
+            
+            for (let i = 0; i < totalQuestions; i++) {
+                if (window.userAnswers && window.userAnswers[i]?.isCorrect) {
+                    finalScore++;
+                }
+            }
+            
+            updateAndSaveStats(finalScore);
+            
+            // Save detailed test results with new structure AND update local progress for unlock
+            await saveDetailedAptitudeTest(finalScore, totalQuestions);
+            
+            // Small delay to ensure server processing is complete
+            await new Promise(resolve => setTimeout(resolve, 100));
+            
+            const percentage = Math.round((finalScore / totalQuestions) * 100);
+            // Record local attempt for unlock logic (any 15 attempts >=75%)
+            try {
+                recordAttempt(selectedDifficulty, selectedTestNumber, percentage);
+            } catch(e){ console.warn('Attempt record failed', e); }
+            // If this was test 1 (or previous tests), re-render cards to possibly unlock next test
+            try { loadTestCards(selectedDifficulty); } catch(_) {}
+            const performance = percentage >= 80 ? 'Excellent!' : percentage >= 60 ? 'Good!' : percentage >= 40 ? 'Fair' : 'Needs Improvement';
+            
+            quizContainer.innerHTML = `
+                <div class="quiz-header view-header">
+                    <h2>Test Complete!</h2>
+                    <button id="back-to-dashboard-btn" class="btn btn-back">Back to Dashboard</button>
+                </div>
+                <div style="text-align: center; padding: 20px;">
+                    <h3 style="color: var(--primary-blue); font-size: 2rem; margin-bottom: 10px;">${finalScore}/${totalQuestions}</h3>
+                    <p style="font-size: 1.5rem; margin-bottom: 5px;">${percentage}%</p>
+                    <p style="font-size: 1.2rem; color: var(--text-light); margin-bottom: 30px;">${performance}</p>
+                    <button id="view-answers-btn" class="btn btn-start" style="margin-right: 10px;">View Answers</button>
+                    <button id="return-btn" class="btn btn-back">Return to Dashboard</button>
+                </div>
+            `;
+            
+            // Event listeners for the results screen buttons
+             quizContainer.querySelector('#return-btn').addEventListener('click', async () => {
+                 quizContainer.classList.add('hidden');
+                 quizContainer.innerHTML = '';
+                 dashboardContent.classList.remove('hidden');
+                 
+                 // Force refresh progress and stats
+                 await loadUserProgress();
+                 await loadUserAnalytics();
+                 loadDashboardStats();
+                 
+                 // Set the correct difficulty tab to active for visual consistency
+                 const difficultyTabs = document.querySelectorAll('.difficulty-tab');
+                 difficultyTabs.forEach(t => {
+                     t.classList.remove('active');
+                     if (t.dataset.difficulty === selectedDifficulty) {
+                         t.classList.add('active');
+                     }
+                 });
+
+                 // Refresh test cards to show updated progress, including the unlocked one
+                 loadTestCards(selectedDifficulty);
+                 
+                 // Show test selection container
+                 document.getElementById('test-selection-container').style.display = 'block';
+             });
+            
+            quizContainer.querySelector('#view-answers-btn').addEventListener('click', () => {
+                showDetailedAnswers(finalScore);
+            });
+        }
+        
+        function updateAptitudeTimer() {
+            const timerElement = quizContainer.querySelector('#timer');
+            if(!timerElement) return;
+            const now = new Date();
+            const elapsedTime = Math.floor((now - quizStartTime) / 1000);
+            const minutes = Math.floor(elapsedTime / 60);
+            const seconds = elapsedTime % 60;
+            timerElement.innerText = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+        
+        // =================================================================================
+        // ====================== STATS & LOCAL STORAGE LOGIC ==============================
+        // =================================================================================
+
+        function showDetailedAnswers(finalScore) {
+            let answersHTML = '<div class="quiz-header view-header"><h2>Answer Review</h2><button id="back-to-results-btn" class="btn btn-back">Back to Results</button></div>';
+            
+            currentAptitudeQuestions.forEach((question, index) => {
+                const userAnswerObj = window.userAnswers && window.userAnswers[index];
+                const isCorrect = userAnswerObj?.isCorrect === true;
+                const selectedText = userAnswerObj?.selectedText || 'Not answered';
+                const correctText = question.answers.find(a => a.correct).text;
+                
+                answersHTML += `
+                    <div style="margin-bottom: 30px; padding: 20px; border: 1px solid var(--border-color); border-radius: 10px; background: ${isCorrect ? '#f0f9ff' : '#fef2f2'};">
+                        <h4 style="margin-bottom: 15px; color: var(--text-dark);">Question ${index + 1}</h4>
+                        <p style="margin-bottom: 15px; font-size: 1.1rem;">${question.question}</p>
+                        <div style="margin-bottom: 8px;">
+                            <strong>Your Answer:</strong>
+                            <span style="font-weight: 600; color: ${isCorrect ? 'var(--correct-green)' : 'var(--incorrect-red)'};">${selectedText}</span>
+                            <span style="margin-left: 6px; font-weight: bold; color: ${isCorrect ? 'var(--correct-green)' : 'var(--incorrect-red)'};">${isCorrect ? '✓' : '✗'}</span>
+                        </div>
+                        <div style="margin-top: 4px;">
+                            <strong>Correct Answer:</strong>
+                            <span style="color: var(--correct-green); font-weight: bold;">${correctText}</span>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            answersHTML += `
+                <div style="text-align: center; margin-top: 30px;">
+                    <button id="back-to-dashboard-final-btn" class="btn btn-start">Back to Dashboard</button>
+                </div>
+            `;
+            
+            quizContainer.innerHTML = answersHTML;
+            
+            // Event listeners
+            quizContainer.querySelector('#back-to-results-btn').addEventListener('click', () => {
+                showAptitudeScore();
+            });
+            
+            quizContainer.querySelector('#back-to-dashboard-final-btn').addEventListener('click', async () => {
+                quizContainer.classList.add('hidden');
+                quizContainer.innerHTML = '';
+                dashboardContent.classList.remove('hidden');
+                // Reload progress and refresh test cards
+                await loadUserProgress();
+                await loadUserAnalytics();
+                loadDashboardStats();
+
+                // Set the correct difficulty tab to active for visual consistency
+                const difficultyTabs = document.querySelectorAll('.difficulty-tab');
+                difficultyTabs.forEach(t => {
+                    t.classList.remove('active');
+                    if (t.dataset.difficulty === selectedDifficulty) {
+                        t.classList.add('active');
+                    }
+                });
+
+                // Refresh test cards to show updated progress
+                loadTestCards(selectedDifficulty);
+                document.getElementById('test-selection-container').style.display = 'block';
+            });
+        }
+
+        function updateAndSaveStats(finalScore) {
+            let stats = {
+                testsTaken: parseInt(localStorage.getItem('testsTaken') || 0),
+                totalPoints: parseInt(localStorage.getItem('totalPoints') || 0),
+                totalQuestions: parseInt(localStorage.getItem('totalQuestions') || 0),
+                timeSpent: parseInt(localStorage.getItem('timeSpent') || 0),
+                streak: parseInt(localStorage.getItem('streak') || 0),
+                lastTestDate: localStorage.getItem('lastTestDate') || ''
+            };
+            const quizEndTime = new Date();
+            const durationSeconds = Math.round((quizEndTime - quizStartTime) / 1000);
+            stats.testsTaken += 1;
+            stats.totalPoints += finalScore;
+            stats.totalQuestions += currentAptitudeQuestions.length;
+            stats.timeSpent += durationSeconds;
+            const today = new Date().toISOString().split('T')[0];
+            const yesterday = new Date(new Date().setDate(new Date().getDate() - 1)).toISOString().split('T')[0];
+            if (stats.lastTestDate === yesterday) {
+                stats.streak += 1;
+            } else if (stats.lastTestDate !== today) {
+                stats.streak = 1;
+            }
+            stats.lastTestDate = today;
+            localStorage.setItem('testsTaken', stats.testsTaken);
+            localStorage.setItem('totalPoints', stats.totalPoints);
+            localStorage.setItem('totalQuestions', stats.totalQuestions);
+            localStorage.setItem('timeSpent', stats.timeSpent);
+            localStorage.setItem('streak', stats.streak);
+            localStorage.setItem('lastTestDate', stats.lastTestDate);
+
+            // Save result to server for profile page
+            try {
+                const rawUser = localStorage.getItem('mockmate_user');
+                if (rawUser) {
+                    const user = JSON.parse(rawUser);
+                    fetch('http://localhost:3000/api/results/aptitude', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            userId: user.id,
+                            score: finalScore,
+                            total: currentAptitudeQuestions.length,
+                            category: selectedDifficulty,
+                            durationSeconds: durationSeconds
+                        })
+                    }).catch(() => {});
+                }
+            } catch (_) {}
+        }
+
+        async function loadDashboardStats() {
+            try {
+                // Get user from localStorage
+                const rawUser = localStorage.getItem('mockmate_user');
+                if (!rawUser) {
+                    window.location.href = 'signup.html';
+                    return;
+                }
+                
+                const user = JSON.parse(rawUser);
+                
+                // Fetch user-specific data from server
+                const [aptRes, codeRes] = await Promise.all([
+                    fetch(`http://localhost:3000/api/results/aptitude/${user.id}`),
+                    fetch(`http://localhost:3000/api/results/coding/${user.id}`)
+                ]);
+                
+                const [aptResults, codeResults] = await Promise.all([
+                    aptRes.json().catch(() => []),
+                    codeRes.json().catch(() => [])
+                ]);
+                
+                // Calculate stats from server data
+                const totalAptitudeTests = aptResults.length;
+                const totalCodingTests = codeResults.length;
+                const totalTests = totalAptitudeTests + totalCodingTests;
+                
+                // Calculate average aptitude score
+                const avgAptitudeScore = totalAptitudeTests > 0 
+                    ? Math.round(aptResults.reduce((sum, r) => sum + (r.score / r.total * 100), 0) / totalAptitudeTests)
+                    : 0;
+                
+                // Calculate average coding score
+                const avgCodingScore = totalCodingTests > 0
+                    ? Math.round(codeResults.reduce((sum, r) => sum + (r.passed_tests / r.total_tests * 100), 0) / totalCodingTests)
+                    : 0;
+                
+                // Calculate overall average
+                const overallAvg = totalTests > 0 
+                    ? Math.round((avgAptitudeScore * totalAptitudeTests + avgCodingScore * totalCodingTests) / totalTests)
+                    : 0;
+                
+                // Calculate total time spent (in seconds)
+                const totalTimeSpent = aptResults.reduce((sum, r) => sum + (r.duration_seconds || 0), 0) +
+                                     codeResults.reduce((sum, r) => sum + (r.duration_seconds || 0), 0);
+                
+                // Calculate streak (simplified - count consecutive days with tests)
+                const allResults = [...aptResults, ...codeResults];
+                const testDates = allResults.map(r => new Date(r.taken_at).toDateString());
+                const uniqueDates = [...new Set(testDates)].sort();
+                let streak = 0;
+                const today = new Date().toDateString();
+                const yesterday = new Date(Date.now() - 86400000).toDateString();
+                
+                if (uniqueDates.includes(today)) {
+                    streak = 1;
+                    for (let i = uniqueDates.length - 2; i >= 0; i--) {
+                        const currentDate = new Date(uniqueDates[i]);
+                        const nextDate = new Date(uniqueDates[i + 1]);
+                        if (currentDate.getTime() === nextDate.getTime() - 86400000) {
+                            streak++;
+                        } else {
+                            break;
+                        }
+                    }
+                } else if (uniqueDates.includes(yesterday)) {
+                    streak = 1;
+                    for (let i = uniqueDates.length - 2; i >= 0; i--) {
+                        const currentDate = new Date(uniqueDates[i]);
+                        const nextDate = new Date(uniqueDates[i + 1]);
+                        if (currentDate.getTime() === nextDate.getTime() - 86400000) {
+                            streak++;
+                        } else {
+                            break;
+                        }
+                    }
+                }
+                
+                // Update UI
+                testsTakenValue.innerText = totalTests;
+                avgScoreValue.innerText = `${overallAvg}%`;
+                
+                const hours = Math.floor(totalTimeSpent / 3600);
+                const minutes = Math.floor((totalTimeSpent % 3600) / 60);
+                if (hours > 0) {
+                    timeSpentValue.innerText = `${hours}h ${minutes}m`;
+                } else {
+                    timeSpentValue.innerText = `${minutes}m`;
+                }
+                streakValue.innerText = `${streak}d`;
+                
+            } catch (error) {
+                console.error('Error loading dashboard stats:', error);
+                // Fallback to localStorage if server fails
+            const testsTaken = parseInt(localStorage.getItem('testsTaken') || 0);
+            const totalPoints = parseInt(localStorage.getItem('totalPoints') || 0);
+            const totalQuestions = parseInt(localStorage.getItem('totalQuestions') || 0);
+            const timeSpent = parseInt(localStorage.getItem('timeSpent') || 0);
+            const streak = parseInt(localStorage.getItem('streak') || 0);
+
+            testsTakenValue.innerText = testsTaken;
+            const avgScore = totalQuestions === 0 ? 0 : Math.round((totalPoints / totalQuestions) * 100);
+            avgScoreValue.innerText = `${avgScore}%`;
+            const hours = Math.floor(timeSpent / 3600);
+            const minutes = Math.floor((timeSpent % 3600) / 60);
+            if (hours > 0) {
+                timeSpentValue.innerText = `${hours}h ${minutes}m`;
+            } else {
+                timeSpentValue.innerText = `${minutes}m`;
+            }
+            streakValue.innerText = `${streak}d`;
+            }
+        }
+
+        // Save detailed aptitude test results with new structure
+        async function saveDetailedAptitudeTest(finalScore, totalQuestions) {
+            try {
+                const rawUser = localStorage.getItem('mockmate_user');
+                if (!rawUser) return;
+                
+                const user = JSON.parse(rawUser);
+                const testId = `apt_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+                const timeTakenSeconds = Math.floor((Date.now() - quizStartTime) / 1000);
+                
+                // Prepare questions data with user answers
+                const questionsData = currentAptitudeQuestions.map((question, index) => {
+                    const ua = window.userAnswers && window.userAnswers[index];
+                    const correctAns = question.answers.find(a => a.correct).text;
+                    return {
+                        question: question.question,
+                        options: question.answers.map(a => a.text),
+                        correctAnswer: correctAns,
+                        userAnswer: ua ? ua.selectedText : 'Not answered',
+                        isCorrect: !!ua?.isCorrect,
+                        category: question.category || 'General'
+                    };
+                });
+                
+                const requestData = {
+                    userId: user.id,
+                    testId: testId,
+                    difficulty: selectedDifficulty,
+                    testNumber: selectedTestNumber,
+                    questionCount: totalQuestions,
+                    score: finalScore,
+                    totalQuestions: totalQuestions,
+                    timeTakenSeconds: timeTakenSeconds,
+                    questionsData: questionsData
+                };
+                
+                
+                const response = await fetch('http://localhost:3000/api/aptitude-test-results', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                if (response.ok) {
+                    console.log('Detailed test results saved successfully');
+                    
+                    // Wait a bit for server processing to complete
+                    await new Promise(resolve => setTimeout(resolve, 300));
+                    
+                    // Reload progress and analytics to get updated data from server
+                    await loadUserProgress();
+                    await loadUserAnalytics();
+                } else {
+                    console.error('Failed to save detailed test results');
+                }
+            } catch (error) {
+                console.error('Error saving detailed test results:', error);
+            }
+        }
+
+        // --- Initial Load ---
+        document.addEventListener('DOMContentLoaded', loadDashboardStats);
+    </script>
+</body>
+</html>

@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MockMate Coding Challenge</title>
+    <style>
+        /* --- Global Styles & Variables --- */
+        :root {
+            --primary-blue: #3b82f6;
+            --primary-purple: #8b5cf6;
+            --primary-green: #22c55e;
+            --primary-red: #ef4444;
+            --primary-yellow: #f59e0b;
+            --correct-green: #16a34a;
+            --incorrect-red: #dc2626;
+            --bg-light-gray: #f8f9fa;
+            --text-dark: #212529;
+            --text-light: #6c757d;
+            --border-color: #dee2e6;
+            --card-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            --editor-bg: #282c34;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-light-gray);
+            margin: 0;
+            color: var(--text-dark);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* --- Header / Navbar --- */
+        .navbar { display: flex; justify-content: space-between; align-items: center; background-color: #fff; padding: 15px 30px; border-bottom: 1px solid var(--border-color); box-shadow: var(--card-shadow); }
+        .navbar-brand { font-size: 1.5rem; font-weight: bold; }
+        .navbar-brand span { font-size: 1rem; font-weight: normal; color: var(--text-light); margin-left: 10px; }
+        .btn-logout { background-color: var(--primary-red); color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; transition: background-color 0.2s; }
+
+        .view-container { background-color: #fff; padding: 30px; border-radius: 12px; box-shadow: var(--card-shadow); margin-top: 30px; }
+        .view-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; margin-bottom: 20px; }
+
+        .tags { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .tag { padding: 5px 12px; border-radius: 16px; font-size: 0.8rem; font-weight: 500; }
+
+        .btn { border: none; padding: 12px 24px; border-radius: 6px; font-weight: bold; cursor: pointer; transition: all 0.2s; font-size: 1rem; }
+        .btn-start { background-color: var(--primary-blue); color: white; }
+        .btn-run { background-color: var(--primary-green); color: white; }
+        .btn-back { background-color: var(--text-light); color: white; }
+        .btn-skip { background-color: var(--primary-yellow); color: white; }
+
+        .hidden { display: none; }
+
+        /* --- Language Selection --- */
+        #language-selection-container .tags { justify-content: center; }
+        .language-btn { font-size: 1.2rem; padding: 20px 40px; border-radius: 8px; cursor: pointer; transition: transform 0.2s; }
+        .language-btn:hover { transform: translateY(-2px); }
+        .language-btn.code { background-color: #f3e8ff; color: #9333ea; }
+
+        /* --- Coding Challenge Editor --- */
+        .coding-challenge-container { display: flex; gap: 30px; }
+        .problem-panel { flex: 1; }
+        .editor-panel { flex: 1.5; display: flex; flex-direction: column; }
+        #problem-title { border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+        #code-editor { flex-grow: 1; background-color: var(--editor-bg); color: #f8f8f2; border-radius: 8px; padding: 15px; font-family: 'Courier New', Courier, monospace; font-size: 1rem; resize: none; border: 1px solid var(--border-color); }
+        .editor-controls { margin-top: 15px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;}
+        #output-container { margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px; min-height: 100px; border: 1px solid var(--border-color); }
+        .test-case { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #e9ecef; }
+        .test-case:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+        .test-case-pass { color: var(--correct-green); font-weight: bold; }
+        .test-case-fail { color: var(--incorrect-red); font-weight: bold; }
+        #ai-hint { margin-top: 10px; padding: 10px; background: #fffbeb; color: #d97706; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="navbar-brand">MockMate</div>
+        <button class="btn-logout">Logout</button>
+    </header>
+
+    <main class="container">
+        <div id="language-selection-container" class="view-container">
+            <div class="view-header">
+                <h2>Select Your Language</h2>
+                <button id="back-to-dash-from-lang-btn" class="btn btn-back" onclick="window.location.href='aptitude.html'">Back to Dashboard</button>
+            </div>
+            <div class="tags">
+                <button class="tag language-btn code" data-language="javascript">JavaScript</button>
+                <button class="tag language-btn code" data-language="python">Python</button>
+                <button class="tag language-btn code" data-language="java">Java</button>
+            </div>
+        </div>
+
+        <div id="coding-challenge-container" class="view-container hidden">
+            <div class="problem-panel">
+                <h2 id="problem-title"></h2>
+                <p id="problem-description"></p>
+            </div>
+            <div class="editor-panel">
+                <textarea id="code-editor" spellcheck="false"></textarea>
+                <div class="editor-controls">
+                    <button id="back-to-dashboard-from-editor-btn" class="btn btn-back">Back to Dashboard</button>
+                    <button id="back-to-language-select-btn" class="btn btn-back">Change Language</button>
+                    <button id="skip-problem-btn" class="btn btn-skip">Skip Problem</button>
+                    <button id="run-code-btn" class="btn btn-run">Run Code</button>
+                </div>
+                <div id="output-container"></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- DOM Elements ---
+        const languageSelectionContainer = document.getElementById('language-selection-container');
+        const codingChallengeContainer = document.getElementById('coding-challenge-container');
+        const languageButtons = document.querySelectorAll('.language-btn');
+        const problemTitle = document.getElementById('problem-title');
+        const problemDescription = document.getElementById('problem-description');
+        const codeEditor = document.getElementById('code-editor');
+        const runCodeBtn = document.getElementById('run-code-btn');
+        const skipProblemBtn = document.getElementById('skip-problem-btn');
+        const outputContainer = document.getElementById('output-container');
+        const backToLanguageSelectBtn = document.getElementById('back-to-language-select-btn');
+        const backToDashboardBtn = document.getElementById('back-to-dashboard-from-editor-btn');
+        
+        // =================================================================================
+        // ================================= DATA ==========================================
+        // =================================================================================
+
+        const codingProblems = {
+            javascript: [ { id: 'js_sum', title: 'Sum of Two Numbers', difficulty: 'Easy', description: 'Write a function called `sum` that takes two numbers, `a` and `b`, and returns their sum.', starterCode: 'function sum(a, b) {\n  // Your code here\n}', testCases: [ { inputs: [1, 2], expected: 3 }, { inputs: [5, 5], expected: 10 }, { inputs: [-1, 1], expected: 0 } ], hint: 'Use the `return` keyword to output the result.' }, { id: 'js_reverse', title: 'Reverse a String', difficulty: 'Easy', description: 'Write a function `reverseString` that takes a string `str` and returns it reversed.', starterCode: 'function reverseString(str) {\n  // Your code here\n}', testCases: [ { inputs: ['hello'], expected: 'olleh' }, { inputs: ['JavaScript'], expected: 'tpircSavaJ' } ], hint: 'Try using built-in methods like .split(), .reverse(), and .join().' }, { id: 'js_max_num', title: 'Find Max Number', difficulty: 'Easy', description: 'Write a function `findMax` that takes an array of numbers and returns the largest number.', starterCode: 'function findMax(arr) {\n  // Your code here\n}', testCases: [ { inputs: [[1, 2, 3]], expected: 3 }, { inputs: [[-1, -5, 0]], expected: 0 } ], hint: 'You can use Math.max() with the spread operator (...) or loop through the array.' }, { id: 'js_fizzbuzz', title: 'FizzBuzz', difficulty: 'Easy', description: 'Write a function `fizzBuzz` that returns an array of numbers from 1 to n. For multiples of 3, use "Fizz". For multiples of 5, use "Buzz". For multiples of both, use "FizzBuzz".', starterCode: 'function fizzBuzz(n) {\n  // Your code here\n}', testCases: [ { inputs: [5], expected: [1, 2, "Fizz", 4, "Buzz"] }, { inputs: [15], expected: [1, 2, 'Fizz', 4, 'Buzz', 'Fizz', 7, 8, 'Fizz', 'Buzz', 11, 'Fizz', 13, 14, 'FizzBuzz'] } ], hint: 'Use the modulo operator (%) to check for divisibility. Check for the "FizzBuzz" condition first.' }, { id: 'js_vowels', title: 'Count Vowels', difficulty: 'Easy', description: 'Write a function `countVowels` that takes a string and returns the number of vowels (a, e, i, o, u).', starterCode: 'function countVowels(str) {\n  // Your code here\n}', testCases: [ { inputs: ['hello'], expected: 2 }, { inputs: ['javascript'], expected: 3 } ], hint: 'Create a list of vowels and check if each character in the string is included in the list.' }, { id: 'js_palindrome', title: 'Check for Palindrome', difficulty: 'Medium', description: 'Write a function `isPalindrome` that takes a string and returns `true` if it is a palindrome (reads the same forwards and backwards) and `false` otherwise.', starterCode: 'function isPalindrome(str) {\n  // Your code here\n}', testCases: [ { inputs: ['racecar'], expected: true }, { inputs: ['hello'], expected: false } ], hint: 'A simple way is to reverse the string and compare it to the original.' }, { id: 'js_factorial', title: 'Factorial', difficulty: 'Medium', description: 'Write a function `factorial` that takes a number `n` and returns its factorial (e.g., 5! = 5*4*3*2*1).', starterCode: 'function factorial(n) {\n  // Your code here\n}', testCases: [ { inputs: [5], expected: 120 }, { inputs: [0], expected: 1 } ], hint: 'You can solve this with a loop (iterative) or by making the function call itself (recursive). Remember the base case for recursion.' }, { id: 'js_two_sum', title: 'Two Sum', difficulty: 'Medium', description: 'Given an array of numbers and a target, return the indices of two numbers that add up to the target.', starterCode: 'function twoSum(nums, target) {\n  // Your code here\n}', testCases: [ { inputs: [[2, 7, 11, 15], 9], expected: [0, 1] }, { inputs: [[3, 2, 4], 6], expected: [1, 2] } ], hint: 'A hash map (or a simple object in JS) can store numbers you\'ve already seen and their indices, allowing for an O(n) solution.' }, { id: 'js_title_case', title: 'Title Case a Sentence', difficulty: 'Medium', description: 'Write a function `titleCase` that takes a sentence and returns it with the first letter of each word capitalized.', starterCode: 'function titleCase(sentence) {\n  // Your code here\n}', testCases: [ { inputs: ['i am a little tea pot'], expected: 'I Am A Little Tea Pot' } ], hint: 'Split the sentence into words, then loop through them, capitalizing the first letter of each.' }, { id: 'js_longest_word', title: 'Find Longest Word', difficulty: 'Medium', description: 'Write a function `findLongestWord` that takes a sentence and returns the length of the longest word.', starterCode: 'function findLongestWord(sentence) {\n  // Your code here\n}', testCases: [ { inputs: ['The quick brown fox jumped over the lazy dog'], expected: 6 } ], hint: 'Split the sentence into an array of words and keep track of the maximum length you\'ve seen so far.' }, { id: 'js_anagram', title: 'Check for Anagrams', difficulty: 'Hard', description: 'Write a function `isAnagram` that takes two strings and returns `true` if they are anagrams of each other (contain the same characters in any order).', starterCode: 'function isAnagram(str1, str2) {\n  // Your code here\n}', testCases: [ { inputs: ['listen', 'silent'], expected: true }, { inputs: ['hello', 'world'], expected: false } ], hint: 'A common method is to clean the strings (lowercase, no spaces), split them into characters, sort them, and then join them back to see if they are identical.' }, { id: 'js_flatten', title: 'Flatten Array', difficulty: 'Hard', description: 'Write a function `flattenArray` that takes a nested array and returns a single, flat array.', starterCode: 'function flattenArray(nestedArr) {\n  // Your code here\n}', testCases: [ { inputs: [[1, [2, 3], [4, [5]]]], expected: [1, 2, 3, 4, 5] } ], hint: 'Modern JavaScript has a built-in `Array.prototype.flat(Infinity)` method. For a classic challenge, try solving it with recursion.' }, { id: 'js_memoize', title: 'Memoization', difficulty: 'Hard', description: 'Write a higher-order function `memoize` that takes a function and returns a memoized version of it, caching results to avoid re-computation.', starterCode: 'function memoize(fn) {\n  // Your code here\n}', testCases: [ { inputs: [], expected: true } ], hint: 'The memoized function should store results in a cache (like a simple object). When called, it first checks the cache before running the original function.' }, { id: 'js_debounce', title: 'Debounce', difficulty: 'Hard', description: 'Write a higher-order function `debounce` that takes a function and a delay, and returns a debounced version that only runs after the delay has passed without any new calls.', starterCode: 'function debounce(fn, delay) {\n  // Your code here\n}', testCases: [ { inputs: [], expected: true } ], hint: 'Use `setTimeout` to schedule the function call and `clearTimeout` to cancel the previous schedule if a new call comes in.' }, { id: 'js_fibonacci', title: 'Fibonacci Sequence', difficulty: 'Hard', description: 'Write a function `fibonacci` that takes a number `n` and returns the nth number in the Fibonacci sequence (0, 1, 1, 2, 3, 5...).', starterCode: 'function fibonacci(n) {\n  // Your code here\n}', testCases: [ { inputs: [6], expected: 8 }, { inputs: [10], expected: 55 } ], hint: 'A classic recursion problem, but an iterative solution using a loop is often more efficient to avoid stack overflow on large numbers.' } ],
+            python: [ { id: 'py_sum', title: 'Sum of Two Numbers', difficulty: 'Easy', description: 'Write a function `sum` that takes two numbers, `a` and `b`, and returns their sum.', starterCode: 'def sum_two(a, b):\n  # Your code here\n  pass', solution: 'def sum_two(a, b):\n  return a + b', hint: 'In Python, the `+` operator is used for addition. Make sure your function returns the value.' }, { id: 'py_reverse', title: 'Reverse a String', difficulty: 'Easy', description: 'Write a function `reverse_string` that takes a string `s` and returns it reversed.', starterCode: 'def reverse_string(s):\n  # Your code here\n  pass', solution: 'def reverse_string(s):\n  return s[::-1]', hint: 'Python strings can be easily reversed using slicing: `s[::-1]`.' }, { id: 'py_palindrome', title: 'Check for Palindrome', difficulty: 'Medium', description: 'Write a function `is_palindrome` that takes a string `s` and returns `True` if it is a palindrome.', starterCode: 'def is_palindrome(s):\n  # Your code here\n  pass', solution: 'def is_palindrome(s):\n  clean_s = \'\'.join(filter(str.isalnum, s)).lower()\n  return clean_s == clean_s[::-1]', hint: 'Compare the string with its reversed version.' } ],
+            java: [ { id: 'java_sum', title: 'Sum of Two Numbers', difficulty: 'Easy', description: 'Complete the `sum` method to return the sum of two integers, `a` and `b`.', starterCode: 'class Solution {\n  public int sum(int a, int b) {\n    // Your code here\n    return 0;\n  }\n}', solution: 'class Solution {\n  public int sum(int a, int b) {\n    return a + b;\n  }\n}', hint: 'Java also uses the `+` operator for addition.' }, { id: 'java_reverse', title: 'Reverse a String', difficulty: 'Medium', description: 'Complete the `reverseString` method to return the given string `s` reversed.', starterCode: 'class Solution {\n  public String reverseString(String s) {\n    // Your code here\n    return "";\n  }\n}', solution: 'class Solution {\n  public String reverseString(String s) {\n    return new StringBuilder(s).reverse().toString();\n  }\n}', hint: 'A common way is to use the `StringBuilder` class, which has a built-in `.reverse()` method.' } ]
+        };
+        
+        // --- State Variables ---
+        let selectedLanguage = null;
+        let currentCodingProblemId = null;
+
+        // =================================================================================
+        // ========================= CODING CHALLENGE LOGIC ================================
+        // =================================================================================
+
+        languageButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                selectedLanguage = button.dataset.language;
+                languageSelectionContainer.classList.add('hidden');
+                startRandomCodingChallenge(selectedLanguage);
+            });
+        });
+
+        function startRandomCodingChallenge(language) {
+            const problems = codingProblems[language];
+            let randomProblem;
+            if (problems.length > 1) {
+                do {
+                    randomProblem = problems[Math.floor(Math.random() * problems.length)];
+                } while (randomProblem.id === currentCodingProblemId);
+            } else {
+                randomProblem = problems[0];
+            }
+            
+            currentCodingProblemId = randomProblem.id;
+            showEditor(language, randomProblem.id);
+        }
+        
+        function showEditor(language, problemId) {
+            codingChallengeContainer.classList.remove('hidden');
+
+            const problem = codingProblems[language].find(p => p.id === problemId);
+            
+            runCodeBtn.dataset.currentProblemId = problemId;
+            runCodeBtn.innerText = language === 'javascript' ? 'Run Code' : 'Submit';
+
+            problemTitle.innerText = `${problem.title} (${problem.difficulty})`;
+            problemDescription.innerText = problem.description;
+            codeEditor.value = problem.starterCode;
+            outputContainer.innerHTML = '';
+            
+            // Add coding challenge state to browser history and prevent back navigation
+            const codingState = {
+                page: 'coding-challenge',
+                language: language,
+                problemId: problemId,
+                timestamp: Date.now()
+            };
+            
+            // Push current state to history
+            history.pushState(codingState, '', window.location.href);
+            
+            // Add beforeunload warning for coding challenge in progress
+            window.addEventListener('beforeunload', handleCodingBeforeUnload);
+            
+            // Add popstate listener to handle back button
+            window.addEventListener('popstate', handleCodingPopState);
+            
+            // Reset start time for new problem
+            startTime = Date.now();
+        }
+        
+        // Handle browser back button during coding challenge
+        function handleCodingPopState(event) {
+            // If user tries to go back during coding challenge, show confirmation
+            if (document.getElementById('coding-challenge-container') && !document.getElementById('coding-challenge-container').classList.contains('hidden')) {
+                const confirmExit = confirm('Are you sure you want to exit the coding challenge? Your progress will be lost.');
+                if (confirmExit) {
+                    // Exit coding challenge properly
+                    exitCodingChallenge();
+                } else {
+                    // Stay in coding challenge - push state back
+                    const codingState = {
+                        page: 'coding-challenge',
+                        language: selectedLanguage,
+                        problemId: currentCodingProblemId,
+                        timestamp: Date.now()
+                    };
+                    history.pushState(codingState, '', window.location.href);
+                }
+            }
+        }
+        
+        // Handle page refresh/close during coding challenge
+        function handleCodingBeforeUnload(event) {
+            if (document.getElementById('coding-challenge-container') && !document.getElementById('coding-challenge-container').classList.contains('hidden')) {
+                const message = 'Are you sure you want to leave? Your coding challenge progress will be lost.';
+                event.returnValue = message;
+                return message;
+            }
+        }
+        
+        // Properly exit coding challenge and clean up
+        function exitCodingChallenge() {
+            // Remove event listeners
+            window.removeEventListener('beforeunload', handleCodingBeforeUnload);
+            window.removeEventListener('popstate', handleCodingPopState);
+            
+            // Hide coding challenge and show language selection
+            document.getElementById('coding-challenge-container').classList.add('hidden');
+            document.getElementById('language-selection-container').classList.remove('hidden');
+        }
+
+        skipProblemBtn.addEventListener('click', () => {
+             if(selectedLanguage) startRandomCodingChallenge(selectedLanguage);
+        });
+
+        runCodeBtn.addEventListener('click', () => {
+            const userCode = codeEditor.value;
+            const problemId = runCodeBtn.dataset.currentProblemId;
+            const problem = codingProblems[selectedLanguage].find(p => p.id === problemId);
+            outputContainer.innerHTML = '';
+
+            if (selectedLanguage === 'javascript') {
+                let allTestsPassed = true;
+                let hasError = false;
+                problem.testCases.forEach((test, index) => {
+                    if(hasError) return;
+                    try {
+                        const userFunction = new Function('return ' + userCode)();
+                        const result = userFunction(...test.inputs);
+                        const passed = JSON.stringify(result) === JSON.stringify(test.expected);
+                        if (!passed) allTestsPassed = false;
+                        outputContainer.innerHTML += `<div class="test-case"><span class="${passed ? 'test-case-pass' : 'test-case-fail'}">${passed ? 'Passed' : 'Failed'}</span><br><small>Input: ${JSON.stringify(test.inputs)} | Expected: ${JSON.stringify(test.expected)} | Got: ${JSON.stringify(result)}</small></div>`;
+                    } catch (error) {
+                        allTestsPassed = false; hasError = true;
+                        outputContainer.innerHTML = `<div class="test-case"><span class="test-case-fail">Execution Error:</span> <small>${error.message}</small></div>`;
+                    }
+                });
+
+                if (!hasError && !allTestsPassed) {
+                    outputContainer.innerHTML += `<div id="ai-hint"><strong>Hint:</strong> ${problem.hint}</div>`;
+                } else if (allTestsPassed) {
+                    outputContainer.innerHTML += `<div class="test-case-pass" style="margin-top:10px;">Congratulations! All test cases passed!</div>`;
+                    // Save result to server for profile page
+                    saveCodingResult(problem, selectedLanguage, problem.testCases.length, problem.testCases.length, true);
+                    
+                    // Clean up browser navigation event listeners
+                    window.removeEventListener('beforeunload', handleCodingBeforeUnload);
+                    window.removeEventListener('popstate', handleCodingPopState);
+                } else {
+                    // Save failed result
+                    saveCodingResult(problem, selectedLanguage, 0, problem.testCases.length, false);
+                    
+                    // Clean up browser navigation event listeners
+                    window.removeEventListener('beforeunload', handleCodingBeforeUnload);
+                    window.removeEventListener('popstate', handleCodingPopState);
+                }
+            } else {
+                const normalize = (str) => str.replace(/\s+/g, '');
+                const userSolutionNormalized = normalize(userCode);
+                const expectedSolutionNormalized = normalize(problem.solution);
+
+                if (userSolutionNormalized === expectedSolutionNormalized) {
+                    outputContainer.innerHTML = `<div class="test-case-pass">Submission Passed!</div><p><small>Note: This was a simple text comparison. For true code execution, a server is needed.</small></p>`;
+                    // Save successful result
+                    saveCodingResult(problem, selectedLanguage, 1, 1, true);
+                } else {
+                    outputContainer.innerHTML = `<div class="test-case-fail">Submission Failed.</div><p><small>Note: For Python/Java, this is a simple text comparison. Ensure your code structure and logic match the expected solution.</small></p>`;
+                    // Save failed result
+                    saveCodingResult(problem, selectedLanguage, 0, 1, false);
+                }
+            }
+        });
+
+        backToLanguageSelectBtn.addEventListener('click', () => {
+            const confirmExit = confirm('Are you sure you want to exit the coding challenge? Your progress will be lost.');
+            if (confirmExit) {
+                exitCodingChallenge();
+            }
+        });
+        
+        backToDashboardBtn.addEventListener('click', () => {
+            const confirmExit = confirm('Are you sure you want to exit the coding challenge? Your progress will be lost.');
+            if (confirmExit) {
+                // Clean up event listeners
+                window.removeEventListener('beforeunload', handleCodingBeforeUnload);
+                window.removeEventListener('popstate', handleCodingPopState);
+                // Navigate to dashboard
+                window.location.href = 'aptitude.html';
+            }
+        });
+
+        // --- User Authentication Check ---
+        let user = null;
+        try {
+            const raw = localStorage.getItem('mockmate_user');
+            if (raw) user = JSON.parse(raw);
+        } catch (_) {}
+        
+        if (!user) {
+            window.location.href = 'signup.html';
+        }
+
+        // --- Aptitude Test Prerequisite Check ---
+        async function checkAptitudeTestCompletion() {
+            // Prerequisite disabled: allow coding challenges without aptitude test
+            return true;
+        }
+
+        // Removed prerequisite message (no longer used)
+
+        // --- Result Saving Function ---
+        async function saveCodingResult(problem, language, passedTests, totalTests, allPassed) {
+            try {
+                const rawUser = localStorage.getItem('mockmate_user');
+                if (rawUser) {
+                    const user = JSON.parse(rawUser);
+                    const durationSeconds = Math.floor((Date.now() - startTime) / 1000);
+                    
+                    await fetch('http://localhost:3000/api/results/coding', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            userId: user.id,
+                            problem: problem.title,
+                            passedTests: passedTests,
+                            totalTests: totalTests,
+                            language: language,
+                            durationSeconds: durationSeconds
+                        })
+                    });
+                }
+            } catch (error) {
+                console.error('Error saving coding result:', error);
+            }
+        }
+
+        // Track start time for duration calculation
+        let startTime = Date.now();
+
+        // --- Initial Load ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Always allow access to coding challenges
+            languageSelectionContainer.classList.remove('hidden');
+        });
+    </script>
+</body>
+</html>

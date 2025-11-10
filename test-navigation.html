@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browser Navigation Test - MockMate</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background-color: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .btn { padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-weight: 500; margin: 10px; }
+        .btn-start { background-color: #3b82f6; color: white; }
+        .btn-back { background-color: #6b7280; color: white; }
+        .test-section { margin: 20px 0; padding: 20px; background-color: #f8fafc; border-radius: 8px; border-left: 4px solid #3b82f6; }
+        .hidden { display: none; }
+        .warning { background-color: #fef3c7; color: #92400e; padding: 15px; border-radius: 8px; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Browser Navigation Protection Test</h1>
+        
+        <div class="warning">
+            <strong>⚠️ Test Instructions:</strong>
+            <ol>
+                <li>Click "Start Test" to simulate entering a test</li>
+                <li>Try using the browser's back button</li>
+                <li>You should see a confirmation dialog</li>
+                <li>Try refreshing the page - you should see a warning</li>
+            </ol>
+        </div>
+        
+        <div id="main-menu">
+            <h2>Main Menu</h2>
+            <button class="btn btn-start" onclick="startTest()">Start Test</button>
+            <button class="btn btn-start" onclick="startCoding()">Start Coding Challenge</button>
+        </div>
+        
+        <div id="test-section" class="test-section hidden">
+            <h2>📝 Aptitude Test in Progress</h2>
+            <p>This simulates an aptitude test. Try using the browser's back button or refresh the page.</p>
+            <button class="btn btn-back" onclick="exitTest()">Exit Test</button>
+        </div>
+        
+        <div id="coding-section" class="test-section hidden">
+            <h2>💻 Coding Challenge in Progress</h2>
+            <p>This simulates a coding challenge. Try using the browser's back button or refresh the page.</p>
+            <button class="btn btn-back" onclick="exitCoding()">Exit Coding Challenge</button>
+        </div>
+    </div>
+
+    <script>
+        // Test state management
+        let testInProgress = false;
+        let codingInProgress = false;
+        
+        // Handle browser back button during test
+        function handleTestPopState(event) {
+            if (testInProgress) {
+                const confirmExit = confirm('Are you sure you want to exit the test? Your progress will be lost.');
+                if (confirmExit) {
+                    exitTest();
+                } else {
+                    // Stay in test - push state back
+                    history.pushState({page: 'test'}, '', window.location.href);
+                }
+            }
+        }
+        
+        // Handle browser back button during coding
+        function handleCodingPopState(event) {
+            if (codingInProgress) {
+                const confirmExit = confirm('Are you sure you want to exit the coding challenge? Your progress will be lost.');
+                if (confirmExit) {
+                    exitCoding();
+                } else {
+                    // Stay in coding - push state back
+                    history.pushState({page: 'coding'}, '', window.location.href);
+                }
+            }
+        }
+        
+        // Handle page refresh/close during test
+        function handleTestBeforeUnload(event) {
+            if (testInProgress) {
+                const message = 'Are you sure you want to leave? Your test progress will be lost.';
+                event.returnValue = message;
+                return message;
+            }
+        }
+        
+        // Handle page refresh/close during coding
+        function handleCodingBeforeUnload(event) {
+            if (codingInProgress) {
+                const message = 'Are you sure you want to leave? Your coding challenge progress will be lost.';
+                event.returnValue = message;
+                return message;
+            }
+        }
+        
+        function startTest() {
+            testInProgress = true;
+            document.getElementById('main-menu').classList.add('hidden');
+            document.getElementById('test-section').classList.remove('hidden');
+            
+            // Add test state to browser history
+            history.pushState({page: 'test'}, '', window.location.href);
+            
+            // Add event listeners
+            window.addEventListener('beforeunload', handleTestBeforeUnload);
+            window.addEventListener('popstate', handleTestPopState);
+        }
+        
+        function startCoding() {
+            codingInProgress = true;
+            document.getElementById('main-menu').classList.add('hidden');
+            document.getElementById('coding-section').classList.remove('hidden');
+            
+            // Add coding state to browser history
+            history.pushState({page: 'coding'}, '', window.location.href);
+            
+            // Add event listeners
+            window.addEventListener('beforeunload', handleCodingBeforeUnload);
+            window.addEventListener('popstate', handleCodingPopState);
+        }
+        
+        function exitTest() {
+            testInProgress = false;
+            
+            // Remove event listeners
+            window.removeEventListener('beforeunload', handleTestBeforeUnload);
+            window.removeEventListener('popstate', handleTestPopState);
+            
+            // Show main menu
+            document.getElementById('test-section').classList.add('hidden');
+            document.getElementById('main-menu').classList.remove('hidden');
+        }
+        
+        function exitCoding() {
+            codingInProgress = false;
+            
+            // Remove event listeners
+            window.removeEventListener('beforeunload', handleCodingBeforeUnload);
+            window.removeEventListener('popstate', handleCodingPopState);
+            
+            // Show main menu
+            document.getElementById('coding-section').classList.add('hidden');
+            document.getElementById('main-menu').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
+
+

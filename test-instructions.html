@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Instructions - MockMate</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background-color: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .btn { padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-weight: 500; }
+        .btn-start { background-color: #3b82f6; color: white; }
+        .btn-back { background-color: #6b7280; color: white; }
+        .btn:disabled { background-color: #d1d5db; color: #9ca3af; cursor: not-allowed; }
+        .instruction-section { margin-bottom: 30px; padding: 20px; background-color: #f8fafc; border-radius: 8px; border-left: 4px solid #3b82f6; }
+        .instruction-footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; }
+        .confirmation-checkbox { display: flex; align-items: center; gap: 10px; }
+        .test-info-card { background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+        .test-info-row { display: flex; justify-content: space-between; margin-bottom: 10px; }
+        .test-info-label { font-weight: 600; color: #374151; }
+        .test-info-value { color: #3b82f6; font-weight: 500; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="instruction-header">
+            <h2>Beginner - Test 1 Instructions</h2>
+            <button class="btn btn-back">Back to Tests</button>
+        </div>
+        
+        <div class="instruction-content">
+            <div class="instruction-section">
+                <h3>📋 Test Overview</h3>
+                <div class="test-info-card">
+                    <div class="test-info-row">
+                        <span class="test-info-label">Test Name:</span>
+                        <span class="test-info-value">Foundation Test</span>
+                    </div>
+                    <div class="test-info-row">
+                        <span class="test-info-label">Difficulty Level:</span>
+                        <span class="test-info-value">Beginner</span>
+                    </div>
+                    <div class="test-info-row">
+                        <span class="test-info-label">Number of Questions:</span>
+                        <span class="test-info-value">8</span>
+                    </div>
+                    <div class="test-info-row">
+                        <span class="test-info-label">Time Limit:</span>
+                        <span class="test-info-value">15 minutes</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="instruction-section">
+                <h3>⏱️ Time Management</h3>
+                <ul>
+                    <li>You have 15 minutes to complete this test</li>
+                    <li>Timer will start as soon as you begin the test</li>
+                    <li>You can see the remaining time at the top of the screen</li>
+                    <li>Test will auto-submit when time runs out</li>
+                </ul>
+            </div>
+            
+            <div class="instruction-section">
+                <h3>📝 Question Format</h3>
+                <ul>
+                    <li>Each question has 4 multiple choice options</li>
+                    <li>Only one answer is correct</li>
+                    <li>You can change your answer before moving to the next question</li>
+                    <li>Once you click "Next Question", you cannot go back</li>
+                </ul>
+            </div>
+            
+            <div class="instruction-section">
+                <h3>🎯 Scoring System</h3>
+                <ul>
+                    <li>Each correct answer gives you 1 point</li>
+                    <li>No negative marking for wrong answers</li>
+                    <li>Your final score will be shown as X/Y (correct/total)</li>
+                    <li>Percentage score will be calculated and displayed</li>
+                </ul>
+            </div>
+            
+            <div class="instruction-section">
+                <h3>🔓 Unlock Requirements</h3>
+                <p><strong>Unlock Requirements:</strong> No requirements - This is the first test in this difficulty level</p>
+            </div>
+            
+            <div class="instruction-section">
+                <h3>⚠️ Important Notes</h3>
+                <ul>
+                    <li>Do not refresh the page during the test</li>
+                    <li>Ensure stable internet connection</li>
+                    <li>Close other applications to avoid distractions</li>
+                    <li>Read each question carefully before answering</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="instruction-footer">
+            <div class="confirmation-checkbox">
+                <input type="checkbox" id="read-instructions-checkbox">
+                <label for="read-instructions-checkbox">I have read and understood all the instructions</label>
+            </div>
+            <button id="start-test-btn" class="btn btn-start" disabled>Start Test</button>
+        </div>
+    </div>
+
+    <script>
+        // Test the checkbox functionality
+        document.getElementById('read-instructions-checkbox').addEventListener('change', (e) => {
+            const startBtn = document.getElementById('start-test-btn');
+            startBtn.disabled = !e.target.checked;
+        });
+        
+        document.getElementById('start-test-btn').addEventListener('click', () => {
+            alert('Test would start now! (This is just a preview)');
+        });
+    </script>
+</body>
+</html>
+
+

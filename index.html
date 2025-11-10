@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MockMate - Ace Your Next Interview</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="logo">
+      
+      <span>MockMate</span>
+    </div>
+    <div id="nav-right">
+      <a id="get-started-link" href="signup.html" class="btn-primary">Get Started</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <h1>Ace Your Next Interview with AI</h1>
+    <p>MockMate is your AI-powered interview companion that helps you master aptitude tests, coding challenges, and personalized feedback.</p>
+    <div class="hero-buttons" id="hero-buttons">
+      <a href="signup.html" class="btn-primary">Start Free Practice</a>
+      <a href="demo.html" class="btn-secondary">Watch Demo</a>
+    </div>
+  </section>
+
+  <!-- Why Choose -->
+  <section class="features">
+    <h2>Why Choose MockMate?</h2>
+    <div class="feature-grid">
+      <div class="feature">
+        <div class="feature-icon">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9 12L11 14L15 10M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12 6V12L16 14" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3>Smart Aptitude Tests</h3>
+        <p>Adaptive difficulty levels with detailed sub-categories</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M8 3H5C3.89543 3 3 3.89543 3 5V19C3 20.1046 3.89543 21 5 21H19C20.1046 21 21 20.1046 21 19V5C21 3.89543 20.1046 3 19 3H16M8 3C8 4.10457 8.89543 5 10 5H14C15.1046 5 16 4.10457 16 3M8 3C8 1.89543 8.89543 1 10 1H14C15.1046 1 16 1.89543 16 3M9 9H15M9 13H15M9 17H12" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3>Built-in Code Editor</h3>
+        <p>Practice coding with real-time feedback</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9.663 17H4.337C3.596 17 3 16.404 3 15.663V8.337C3 7.596 3.596 7 4.337 7H9.663C10.404 7 11 7.596 11 8.337V15.663C11 16.404 10.404 17 9.663 17Z" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12 6V12L16 14" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M19 5L5 19" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3>AI-Powered Feedback</h3>
+        <p>Get detailed analysis and personalized suggestions</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <h2>Ready to Start?</h2>
+    <p>Join thousands of candidates improving their interview skills with MockMate.</p>
+    <a href="signup.html" class="btn-light">Begin Your Journey</a>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>©️ 2025 MockMate – Your AI Interview Assistant</p>
+  </footer>
+  <script>
+    // Read user from localStorage and personalize UI
+    let user = null;
+    try {
+      const raw = localStorage.getItem('mockmate_user');
+      if (raw) user = JSON.parse(raw);
+    } catch (_) {}
+
+    if (user) {
+      // Replace Get Started with a simple profile dropdown
+      const navRight = document.getElementById('nav-right');
+      if (navRight) {
+        navRight.innerHTML = `<div class="profile">
+          <span style="margin-right:10px;">Welcome ${user.name || ''}</span>
+          <a href="profile.html" class="btn-primary" style="margin-right:10px;">Profile</a>
+          <button id="logout-btn" class="btn-light">Logout</button>
+        </div>`;
+      }
+
+      // Update hero buttons for logged-in users
+      const heroBtns = document.getElementById('hero-buttons');
+      if (heroBtns) {
+        heroBtns.innerHTML = `<a href="aptitude.html" class="btn-primary">Go to Dashboard</a>`;
+      }
+
+      // Update CTA section for logged-in users
+      const ctaSection = document.querySelector('.cta');
+      if (ctaSection) {
+        // Update the heading
+        const heading = ctaSection.querySelector('h2');
+        if (heading) {
+          heading.textContent = `Welcome back, ${user.name || 'User'}!`;
+        }
+        
+        // Update the paragraph
+        const paragraph = ctaSection.querySelector('p');
+        if (paragraph) {
+          paragraph.textContent = 'Continue your interview preparation journey with personalized tests and feedback.';
+        }
+        
+        // Update the button
+        const button = ctaSection.querySelector('a');
+        if (button) {
+          button.href = 'aptitude.html';
+          button.textContent = 'Continue Practice';
+        }
+      }
+
+      // Wire logout
+      document.addEventListener('click', (e) => {
+        if (e.target && e.target.id === 'logout-btn') {
+          try { localStorage.removeItem('mockmate_user'); } catch(_) {}
+          location.reload();
+        }
+      });
+    }
+  </script>
+</body>
+</html>
